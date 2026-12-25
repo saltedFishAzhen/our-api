@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -24,6 +25,7 @@ import { SectionPageLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { USER_BALANCE_QUERY_KEY } from '@/hooks/use-user-balance'
 import { getSelf } from '@/lib/api'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
@@ -112,6 +114,8 @@ export function Wallet(props: WalletProps) {
   const { processing: pancakeProcessing, processWaffoPancakePayment } =
     useWaffoPancakePayment()
 
+  const queryClient = useQueryClient()
+
   // Fetch and refresh user data
   const fetchUser = useCallback(async () => {
     try {
@@ -119,6 +123,11 @@ export function Wallet(props: WalletProps) {
       const response = await getSelf()
       if (response.success && response.data) {
         setUser(response.data as UserWalletData)
+        // Keep the balance in the sidebar equal to the one on this page.
+        queryClient.setQueryData(
+          [...USER_BALANCE_QUERY_KEY, response.data.id],
+          Number(response.data.quota ?? 0)
+        )
       }
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -126,7 +135,7 @@ export function Wallet(props: WalletProps) {
     } finally {
       setUserLoading(false)
     }
-  }, [])
+  }, [queryClient])
 
   useEffect(() => {
     let cancelled = false

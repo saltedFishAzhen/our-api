@@ -24,6 +24,10 @@ import { cn } from '@/lib/utils'
 
 import { Button } from './ui/button'
 
+const SEARCH_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent)
+  ? '⌘ K'
+  : 'Ctrl K'
+
 type SearchProps = {
   className?: string
   type?: React.HTMLInputTypeAttribute
@@ -38,21 +42,18 @@ export function Search({ className = '', placeholder }: SearchProps) {
     <Button
       variant='outline'
       className={cn(
-        'bg-muted/25 group text-muted-foreground hover:bg-accent relative h-8 w-full flex-1 justify-start rounded-md text-sm font-normal shadow-none sm:w-40 sm:pe-12 md:flex-none lg:w-52 xl:w-64',
+        'text-muted-foreground size-9 shrink-0 justify-center gap-2 px-0 font-normal shadow-none max-xl:border-transparent max-xl:bg-transparent xl:h-9 xl:w-56 xl:justify-start xl:px-2.5',
         className
       )}
       onClick={() => setOpen(true)}
       aria-label={resolvedPlaceholder}
     >
-      <SearchIcon
-        aria-hidden='true'
-        className='absolute start-1.5 top-1/2 -translate-y-1/2'
-        size={16}
-      />
-      <span className='ms-4'>{resolvedPlaceholder}</span>
-      <kbd className='bg-muted group-hover:bg-accent pointer-events-none absolute end-[0.3rem] top-[0.3rem] hidden h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium opacity-100 select-none sm:flex'>
-        <span className='text-xs'>⌘</span>
-        {t('K')}
+      <SearchIcon aria-hidden='true' className='size-[1.2rem] xl:size-4' />
+      <span className='hidden min-w-0 flex-1 truncate text-start xl:inline'>
+        {resolvedPlaceholder}
+      </span>
+      <kbd className='bg-muted hidden h-5 items-center rounded border px-1.5 text-xs font-medium select-none xl:flex'>
+        {SEARCH_SHORTCUT}
       </kbd>
     </Button>
   )

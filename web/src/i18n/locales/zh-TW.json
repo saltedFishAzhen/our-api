@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "以 ChatBox 為例：",
     "Open Settings, then Model Provider, and tap Add": "打開「設定 → 模型提供方」，點「新增」",
     "Set the API mode to OpenAI API Compatible": "API 模式選「OpenAI API 相容」",
-    "Enter the address and key, then add a model": "填位址和金鑰，再新增模型"
+    "Enter the address and key, then add a model": "填位址和金鑰，再新增模型",
+    "Usage & Records": "用量與紀錄",
+    "Site": "網站",
+    "Main navigation": "主導覽",
+    "Account menu": "帳號選單"
   }
 }

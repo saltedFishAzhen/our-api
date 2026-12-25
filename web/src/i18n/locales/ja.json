@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "ChatBox の例：",
     "Open Settings, then Model Provider, and tap Add": "「設定 → モデルプロバイダー」を開き、「追加」を押す",
     "Set the API mode to OpenAI API Compatible": "API モードで「OpenAI API 互換」を選ぶ",
-    "Enter the address and key, then add a model": "アドレスとキーを入力し、モデルを追加"
+    "Enter the address and key, then add a model": "アドレスとキーを入力し、モデルを追加",
+    "Usage & Records": "利用状況と履歴",
+    "Site": "サイト",
+    "Main navigation": "メインナビゲーション",
+    "Account menu": "アカウントメニュー"
   }
 }

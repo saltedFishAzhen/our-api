@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "For example, in ChatBox:",
     "Open Settings, then Model Provider, and tap Add": "Open Settings, then Model Provider, and tap Add",
     "Set the API mode to OpenAI API Compatible": "Set the API mode to OpenAI API Compatible",
-    "Enter the address and key, then add a model": "Enter the address and key, then add a model"
+    "Enter the address and key, then add a model": "Enter the address and key, then add a model",
+    "Usage & Records": "Usage & Records",
+    "Site": "Site",
+    "Main navigation": "Main navigation",
+    "Account menu": "Account menu"
   }
 }

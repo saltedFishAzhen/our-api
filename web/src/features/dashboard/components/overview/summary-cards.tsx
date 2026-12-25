@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getUserQuotaDates } from '@/features/dashboard/api'
 import { useStatus } from '@/hooks/use-status'
+import { useUserBalance } from '@/hooks/use-user-balance'
 import { toIntlLocale } from '@/i18n/languages'
 import dayjs from '@/lib/dayjs'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -104,7 +105,7 @@ export function SummaryCards() {
   const usageTrendQuery = useSummaryUsageTrend()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
 
-  const remainQuota = Number(user?.quota ?? 0)
+  const remainQuota = useUserBalance()
   const usedQuota = Number(user?.used_quota ?? 0)
   const requestCount = Number(user?.request_count ?? 0)
 

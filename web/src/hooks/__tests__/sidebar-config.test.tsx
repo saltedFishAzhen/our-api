@@ -104,7 +104,7 @@ describe('security sidebar visibility', () => {
       result.current
         .find((group) => group.id === 'personal')
         ?.items.map((item) => item.title)
-    ).toEqual(['Wallet', 'Profile', 'Security & Access'])
+    ).toEqual(['Profile', 'Security & Access'])
     expect(
       result.current
         .flatMap((group) => group.items)
@@ -141,6 +141,17 @@ describe('security sidebar visibility', () => {
   })
 })
 
+describe('main sidebar order', () => {
+  it('lists the overview, keys and wallet first', () => {
+    const { result } = sidebarFor()
+    expect(result.current[0].items.map((item) => item.title)).toEqual([
+      'Overview',
+      'API Keys',
+      'Wallet',
+    ])
+  })
+})
+
 describe('audit log sidebar entry', () => {
   it('admin settings default Audit Logs to visible and preserve its independent toggle when saved', () => {
     const config = parseSidebarModulesAdmin(
@@ -163,7 +174,7 @@ describe('audit log sidebar entry', () => {
       { console: { enabled: true, log: true } }
     )
     const items =
-      result.current.find((group) => group.id === 'general')?.items ?? []
+      result.current.find((group) => group.id === 'records')?.items ?? []
     const usageIndex = items.findIndex((item) => item.title === 'Usage Logs')
     expect(items[usageIndex + 1]).toMatchObject({
       title: 'Audit Logs',

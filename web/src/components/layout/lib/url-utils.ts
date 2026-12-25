@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { LinkProps } from '@tanstack/react-router'
 
-import type { NavItem, NavCollapsible } from '../types'
+import type { NavItem, NavCollapsible, TopNavLink } from '../types'
 
 /**
  * Convert LinkProps['to'] to string
@@ -46,6 +46,19 @@ export function normalizeHref(href: string): string {
   return withoutQuery.length > 1
     ? withoutQuery.replace(/\/+$/, '')
     : withoutQuery
+}
+
+/**
+ * Check if a top navigation link covers the current path, including its
+ * detail pages (`/pricing/some-model` belongs to `/pricing`).
+ */
+export function isTopNavLinkActive(
+  link: TopNavLink,
+  pathname: string
+): boolean {
+  if (link.external) return false
+  if (link.href === '/') return pathname === '/'
+  return pathname === link.href || pathname.startsWith(`${link.href}/`)
 }
 
 /**

@@ -60,16 +60,18 @@ import { ChatPresetsItem } from './chat-presets-item'
  * Sidebar navigation group component
  * Renders a group of navigation items, supporting regular links and collapsible submenus
  */
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({ title, titleHidden, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
 
   return (
     <SidebarGroup className='px-2 py-1'>
-      <SidebarGroupLabel className='text-muted-foreground px-2 text-xs font-normal'>
-        {title}
-      </SidebarGroupLabel>
-      <SidebarMenu>
+      {!titleHidden && (
+        <SidebarGroupLabel className='text-muted-foreground h-7 text-xs font-normal group-data-[collapsible=icon]:-mt-7'>
+          {title}
+        </SidebarGroupLabel>
+      )}
+      <SidebarMenu className='gap-0.5' aria-label={title}>
         {items.map((item) => {
           const key = `${item.title}-${item.url || item.type}`
 

@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "以 ChatBox 为例：",
     "Open Settings, then Model Provider, and tap Add": "打开「设置 → 模型提供方」，点「添加」",
     "Set the API mode to OpenAI API Compatible": "API 模式选「OpenAI API 兼容」",
-    "Enter the address and key, then add a model": "填地址和密钥，再添加模型"
+    "Enter the address and key, then add a model": "填地址和密钥，再添加模型",
+    "Usage & Records": "用量与记录",
+    "Site": "网站",
+    "Main navigation": "主导航",
+    "Account menu": "账号菜单"
   }
 }

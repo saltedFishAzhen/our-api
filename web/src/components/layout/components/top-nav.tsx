@@ -16,115 +16,52 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
-import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 
-import { type TopNavLink } from '../types'
+import { isTopNavLinkActive } from '../lib/url-utils'
+import type { TopNavLink } from '../types'
+import { NavLinkItem } from './nav-link-item'
 
-type TopNavProps = React.HTMLAttributes<HTMLElement> & {
+type TopNavProps = {
   links: TopNavLink[]
+  /** Path of the current section; the matching link gets the underline. */
+  activeHref: string
+  onLinkClick?: (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    link: TopNavLink
+  ) => void
 }
 
 /**
- * 顶部导航栏组件
- * 在大屏幕显示水平导航，在小屏幕显示下拉菜单
+ * Site links of the top bar, shared by the console and the public pages.
+ * Below `lg` the same links live in the navigation sheets.
  */
-export function TopNav({ className, links, ...props }: TopNavProps) {
-  // 规范化链接，确保所有可选属性都有默认值
-  const normalizedLinks = useMemo(
-    () =>
-      links.map((link) => ({
-        isActive: false,
-        disabled: false,
-        external: false,
-        ...link,
-      })),
-    [links]
-  )
+export function TopNav(props: TopNavProps) {
+  const { t } = useTranslation()
 
   return (
-    <>
-      {/* 移动端下拉菜单 */}
-      <div className='lg:hidden'>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger
-            render={<Button size='icon' variant='outline' className='size-7' />}
-          >
-            <Menu />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side='bottom' align='start'>
-            {normalizedLinks.map(
-              ({ title, href, isActive, disabled, external }) => (
-                <DropdownMenuItem
-                  key={`${title}-${href}`}
-                  render={
-                    external ? (
-                      <a
-                        href={href}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className={!isActive ? 'text-muted-foreground' : ''}
-                      >
-                        {title}
-                      </a>
-                    ) : (
-                      <Link
-                        to={href}
-                        className={!isActive ? 'text-muted-foreground' : ''}
-                        disabled={disabled}
-                      >
-                        {title}
-                      </Link>
-                    )
-                  }
-                ></DropdownMenuItem>
-              )
+    <nav
+      aria-label={t('Main navigation')}
+      className='no-scrollbar hidden h-full min-w-0 items-stretch overflow-x-auto lg:flex'
+    >
+      {props.links.map((link) => {
+        const isActive = isTopNavLinkActive(link, props.activeHref)
+        return (
+          <NavLinkItem
+            key={`${link.title}-${link.href}`}
+            link={link}
+            aria-current={isActive ? 'page' : undefined}
+            onClick={(event) => props.onLinkClick?.(event, link)}
+            className={cn(
+              'focus-visible:ring-ring/50 relative flex shrink-0 items-center rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset',
+              isActive &&
+                'text-foreground after:bg-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full'
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {/* 桌面端水平导航 */}
-      <nav
-        className={cn(
-          'hidden items-center space-x-4 lg:flex lg:space-x-4 xl:space-x-6',
-          className
-        )}
-        {...props}
-      >
-        {normalizedLinks.map(({ title, href, isActive, disabled, external }) =>
-          external ? (
-            <a
-              key={`${title}-${href}`}
-              href={href}
-              target='_blank'
-              rel='noopener noreferrer'
-              className={`hover:text-primary text-sm font-medium transition-colors ${isActive ? '' : 'text-muted-foreground'}`}
-            >
-              {title}
-            </a>
-          ) : (
-            <Link
-              key={`${title}-${href}`}
-              to={href}
-              disabled={disabled}
-              className={`hover:text-primary text-sm font-medium transition-colors ${isActive ? '' : 'text-muted-foreground'}`}
-            >
-              {title}
-            </Link>
-          )
-        )}
-      </nav>
-    </>
+          />
+        )
+      })}
+    </nav>
   )
 }

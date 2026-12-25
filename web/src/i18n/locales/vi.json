@@ -874,7 +874,7 @@
     "Badge Color": "Màu huy hiệu",
     "Baidu": "Baidu",
     "Baidu V2": "Baidu V2",
-    "Balance": "Cân bằng",
+    "Balance": "Số dư",
     "Balance and top-up management": "Quản lý số dư và nạp tiền",
     "Balance depleted": "Đã hết số dư",
     "Balance is shown in quota units": "Số dư được hiển thị theo đơn vị hạn mức",
@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "Ví dụ với ChatBox:",
     "Open Settings, then Model Provider, and tap Add": "Mở Cài đặt → Nhà cung cấp mô hình, rồi nhấn Thêm",
     "Set the API mode to OpenAI API Compatible": "Chọn chế độ API tương thích OpenAI API",
-    "Enter the address and key, then add a model": "Điền địa chỉ và khóa, rồi thêm mô hình"
+    "Enter the address and key, then add a model": "Điền địa chỉ và khóa, rồi thêm mô hình",
+    "Usage & Records": "Sử dụng và nhật ký",
+    "Site": "Trang web",
+    "Main navigation": "Điều hướng chính",
+    "Account menu": "Menu tài khoản"
   }
 }

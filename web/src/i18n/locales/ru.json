@@ -7885,6 +7885,10 @@
     "For example, in ChatBox:": "Пример для ChatBox:",
     "Open Settings, then Model Provider, and tap Add": "Откройте «Настройки → Поставщик моделей» и нажмите «Добавить»",
     "Set the API mode to OpenAI API Compatible": "Выберите режим API, совместимый с OpenAI API",
-    "Enter the address and key, then add a model": "Введите адрес и ключ, затем добавьте модель"
+    "Enter the address and key, then add a model": "Введите адрес и ключ, затем добавьте модель",
+    "Usage & Records": "Расход и журналы",
+    "Site": "Сайт",
+    "Main navigation": "Основная навигация",
+    "Account menu": "Меню аккаунта"
   }
 }

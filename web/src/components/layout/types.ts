@@ -74,6 +74,8 @@ export type NavItem = NavCollapsible | NavLink | NavChatPresets
 export type NavGroup = {
   id?: string
   title: string
+  /** Keep the title for search and screen readers but do not draw it */
+  titleHidden?: boolean
   items: NavItem[]
 }
 
@@ -93,6 +95,7 @@ export type SidebarData = {
 export type TopNavLink = {
   title: string
   href: string
+  icon?: React.ElementType
   isActive?: boolean
   disabled?: boolean
   requiresAuth?: boolean

@@ -16,24 +16,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 
-type HeaderProps = React.HTMLAttributes<HTMLElement>
-
-export function Header({ className, children, ...props }: HeaderProps) {
+/** Bar shared by the console and the public pages, so both line up. */
+export function Header({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLElement>) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 h-[var(--app-header-height,3rem)] w-full shrink-0 bg-transparent',
+        'bg-sidebar text-sidebar-foreground border-sidebar-border z-40 flex h-[var(--app-header-height,3.5rem)] w-full shrink-0 items-center gap-1 border-b px-2 md:pe-4',
         className
       )}
       {...props}
-    >
-      <div className='flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
-        <SidebarTrigger variant='ghost' className='size-8' />
-        {children}
-      </div>
-    </header>
+    />
   )
 }

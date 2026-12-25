@@ -55,6 +55,28 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
   return {
     navGroups: [
       {
+        id: 'general',
+        title: t('General'),
+        titleHidden: true,
+        items: [
+          {
+            title: t('Overview'),
+            url: '/dashboard/overview',
+            icon: Activity,
+          },
+          {
+            title: t('API Keys'),
+            url: '/keys',
+            icon: Key,
+          },
+          {
+            title: t('Wallet'),
+            url: '/wallet',
+            icon: Wallet,
+          },
+        ],
+      },
+      {
         id: 'chat',
         title: t('Chat'),
         items: [
@@ -71,23 +93,13 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
         ],
       },
       {
-        id: 'general',
-        title: t('General'),
+        id: 'records',
+        title: t('Usage & Records'),
         items: [
-          {
-            title: t('Overview'),
-            url: '/dashboard/overview',
-            icon: Activity,
-          },
           {
             title: t('Dashboard'),
             url: '/dashboard/models',
             icon: LayoutDashboard,
-          },
-          {
-            title: t('API Keys'),
-            url: '/keys',
-            icon: Key,
           },
           {
             title: t('Usage Logs'),
@@ -112,11 +124,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
         id: 'personal',
         title: t('Personal'),
         items: [
-          {
-            title: t('Wallet'),
-            url: '/wallet',
-            icon: Wallet,
-          },
           {
             title: t('Profile'),
             url: '/profile',

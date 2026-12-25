@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button'
 import { getApiKeys } from '@/features/keys/api'
 import type { ApiKey } from '@/features/keys/types'
 import { useApiAddresses } from '@/features/keys/use-api-addresses'
+import { useUserBalance } from '@/hooks/use-user-balance'
 import { toOpenAIBaseUrl } from '@/lib/openai-base-url'
 import { ROLE } from '@/lib/roles'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -89,7 +90,7 @@ export function OverviewDashboard() {
     boolean | null
   >(() => getSavedSetupGuideExpanded())
 
-  const remainQuota = Number(user?.quota ?? 0)
+  const remainQuota = useUserBalance()
   const usedQuota = Number(user?.used_quota ?? 0)
   const requestCount = Number(user?.request_count ?? 0)
   const isAdmin = Boolean(user?.role && user.role >= ROLE.ADMIN)

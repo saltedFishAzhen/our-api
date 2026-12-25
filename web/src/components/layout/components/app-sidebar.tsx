@@ -18,13 +18,22 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
-import { Sidebar, SidebarContent, SidebarRail } from '@/components/ui/sidebar'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarRail,
+  useSidebar,
+} from '@/components/ui/sidebar'
 import { useLayout } from '@/context/layout-provider'
 import { useSidebarView } from '@/hooks/use-sidebar-view'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
 
 import { NavGroup } from './nav-group'
+import { SidebarBalance } from './sidebar-balance'
+import { SidebarSiteLinks } from './sidebar-site-links'
 import { SidebarViewHeader } from './sidebar-view-header'
+import { SystemBrand } from './system-brand'
 
 /**
  * Application sidebar.
@@ -46,13 +55,20 @@ import { SidebarViewHeader } from './sidebar-view-header'
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
   const { key, view, navGroups } = useSidebarView()
+  const { isMobile } = useSidebar()
   const shouldReduce = useReducedMotion()
 
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
+      {isMobile && (
+        <SidebarHeader className='border-sidebar-border h-[var(--app-header-height,3.5rem)] justify-center border-b'>
+          <SystemBrand variant='inline' />
+        </SidebarHeader>
+      )}
       {view && <SidebarViewHeader view={view} />}
 
-      <SidebarContent className='py-2'>
+      {/* Collapsed menus scroll too, or a short window hides the last entries. */}
+      <SidebarContent className='py-2 group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto'>
         <AnimatePresence mode='wait' initial={false}>
           <motion.div
             key={key}
@@ -67,9 +83,12 @@ export function AppSidebar() {
             {navGroups.map((props) => (
               <NavGroup key={props.id || props.title} {...props} />
             ))}
+            {isMobile && !view && <SidebarSiteLinks />}
           </motion.div>
         </AnimatePresence>
       </SidebarContent>
+
+      {!view && <SidebarBalance />}
 
       <SidebarRail />
     </Sidebar>
