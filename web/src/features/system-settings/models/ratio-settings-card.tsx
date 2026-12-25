@@ -553,7 +553,7 @@ export function RatioSettingsCard({
           className={
             defaultTab === 'models' || defaultTab === 'unset-models'
               ? 'min-h-0 flex-1'
-              : undefined
+              : 'border-0 bg-transparent p-0 sm:p-0'
           }
         >
           {renderTabContent(defaultTab)}

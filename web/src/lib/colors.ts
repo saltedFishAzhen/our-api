@@ -87,22 +87,27 @@ export function getBgColorClass(color?: string): string {
 }
 
 /**
- * Chart color palette - Modern gradient colors compatible with light/dark themes
- * Uses HSL format for better theme adaptation
+ * Chart series palette. Leads with the theme green and keeps every hue
+ * mid-toned, so neighbours stay apart on both light and dark surfaces.
+ * Raw hex because the chart library cannot read CSS variables.
  */
 export const CHART_COLORS = [
-  'hsl(217, 91%, 60%)', // blue
-  'hsl(142, 76%, 36%)', // green
-  'hsl(38, 92%, 50%)', // amber
-  'hsl(258, 90%, 66%)', // violet
-  'hsl(330, 81%, 60%)', // pink
-  'hsl(189, 94%, 43%)', // cyan
-  'hsl(25, 95%, 53%)', // orange
-  'hsl(239, 84%, 67%)', // indigo
-  'hsl(173, 80%, 40%)', // teal
-  'hsl(271, 91%, 65%)', // purple
-  'hsl(199, 89%, 48%)', // sky
-  'hsl(280, 65%, 60%)', // fuchsia
+  '#4fa37a', // green
+  '#5b9bc8', // blue
+  '#e0b04c', // ochre
+  '#d9805f', // terracotta
+  '#9a86c4', // violet
+  '#4db0ae', // teal
+  '#a3b356', // olive
+  '#7c93a6', // slate
+  '#c49a6c', // tan
+  '#5f74b8', // indigo
+  '#8ccba5', // mint
+  '#c76b6b', // brick
+  '#9cc7e0', // light blue
+  '#f0b98d', // apricot
+  '#c3b5df', // lavender
+  '#2b7f56', // deep green
 ] as const
 
 /**

@@ -70,7 +70,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           <TableId value={row.getValue('id') as number} className='w-[60px]' />
         )
       },
-      size: 80,
+      size: 64,
     },
     {
       accessorKey: 'name',
@@ -79,7 +79,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
       cell: ({ row }) => (
         <span className='font-medium'>{row.getValue('name')}</span>
       ),
-      size: 180,
+      size: 130,
     },
     {
       accessorKey: 'status',
@@ -130,7 +130,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
         // Check regular status
         return value.includes(String(statusValue))
       },
-      size: 120,
+      size: 92,
     },
     {
       id: 'code',
@@ -152,7 +152,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
         )
       },
       enableSorting: false,
-      size: 320,
+      size: 250,
     },
     {
       accessorKey: 'quota',
@@ -168,7 +168,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           />
         )
       },
-      size: 120,
+      size: 80,
     },
     {
       accessorKey: 'created_time',
@@ -181,7 +181,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           </div>
         )
       },
-      size: 180,
+      size: 172,
     },
     {
       accessorKey: 'expired_time',
@@ -208,7 +208,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           </div>
         )
       },
-      size: 180,
+      size: 172,
     },
     {
       accessorKey: 'used_user_id',
@@ -250,7 +250,7 @@ export function useRedemptionsColumns(): ColumnDef<Redemption>[] {
           </Tooltip>
         )
       },
-      size: 140,
+      size: 110,
     },
     {
       id: 'actions',

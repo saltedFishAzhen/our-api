@@ -341,7 +341,7 @@ export function PerformanceSection(props: Props) {
             </p>
           </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+          <div className='grid grid-cols-1 items-start gap-4 md:grid-cols-3'>
             <FormField
               control={form.control}
               name='performance_setting.disk_cache_enabled'
@@ -459,7 +459,7 @@ export function PerformanceSection(props: Props) {
             </p>
           </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
+          <div className='grid grid-cols-1 items-start gap-4 md:grid-cols-4'>
             <FormField
               control={form.control}
               name='performance_setting.monitor_enabled'

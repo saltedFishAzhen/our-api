@@ -17,44 +17,31 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 .billing-condition-group {
-  --condition-accent: var(--color-blue-500);
-  --condition-label: var(--color-blue-700);
+  --condition-accent: var(--info);
+  --condition-label: var(--info);
   --condition-line: color-mix(
-    in oklch,
+    in oklab,
     var(--condition-accent) 45%,
     var(--border)
   );
   background: color-mix(
-    in oklch,
+    in oklab,
     var(--condition-accent) 5%,
     var(--background)
   );
   border: 1px solid
-    color-mix(in oklch, var(--condition-accent) 25%, var(--border));
-  border-inline-start: 3px solid var(--condition-accent);
+    color-mix(in oklab, var(--condition-accent) 25%, var(--border));
   border-radius: var(--radius-lg);
 }
 
 .billing-condition-group[data-condition-kind='any'] {
-  --condition-accent: var(--color-violet-500);
-  --condition-label: var(--color-violet-700);
+  --condition-accent: var(--chart-5);
+  --condition-label: var(--chart-5);
 }
 
 .billing-condition-group[data-condition-kind='not'] {
-  --condition-accent: var(--color-amber-500);
-  --condition-label: var(--color-amber-800);
-}
-
-.dark .billing-condition-group {
-  --condition-label: var(--color-blue-300);
-}
-
-.dark .billing-condition-group[data-condition-kind='any'] {
-  --condition-label: var(--color-violet-300);
-}
-
-.dark .billing-condition-group[data-condition-kind='not'] {
-  --condition-label: var(--color-amber-300);
+  --condition-accent: var(--warning);
+  --condition-label: var(--warning);
 }
 
 .billing-condition-label {

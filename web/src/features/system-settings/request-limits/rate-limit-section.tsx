@@ -164,7 +164,7 @@ export function RateLimitSection({ defaultValues }: RateLimitSectionProps) {
                           field.onChange(parseInt(e.target.value) || 0)
                         }
                       />
-                      <span className='text-muted-foreground text-sm'>
+                      <span className='text-muted-foreground shrink-0 text-sm'>
                         {t('minutes')}
                       </span>
                     </div>
@@ -195,7 +195,7 @@ export function RateLimitSection({ defaultValues }: RateLimitSectionProps) {
                           field.onChange(parseInt(e.target.value) || 0)
                         }
                       />
-                      <span className='text-muted-foreground text-sm'>
+                      <span className='text-muted-foreground shrink-0 text-sm'>
                         {t('times')}
                       </span>
                     </div>
@@ -226,7 +226,7 @@ export function RateLimitSection({ defaultValues }: RateLimitSectionProps) {
                           field.onChange(parseInt(e.target.value) || 1)
                         }
                       />
-                      <span className='text-muted-foreground text-sm'>
+                      <span className='text-muted-foreground shrink-0 text-sm'>
                         {t('times')}
                       </span>
                     </div>
@@ -245,7 +245,7 @@ export function RateLimitSection({ defaultValues }: RateLimitSectionProps) {
             name='ModelRequestRateLimitGroup'
             render={({ field }) => (
               <FormItem>
-                <div className='flex items-center justify-between'>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
                   <FormLabel>{t('Group-based rate limits')}</FormLabel>
                   <Button
                     type='button'
