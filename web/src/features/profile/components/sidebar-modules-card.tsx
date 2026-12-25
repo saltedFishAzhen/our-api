@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { LayoutDashboard } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -26,10 +25,12 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { IconBadge } from '@/components/ui/icon-badge'
+import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { parseSidebarModulesAdmin } from '@/features/system-settings/maintenance/config'
 import { useStatus } from '@/hooks/use-status'
@@ -199,8 +200,6 @@ export function SidebarModulesCard() {
         sidebar_modules: serialized,
       })
       if (res.data.success) {
-        // Sync to auth-store so useSidebarConfig re-runs and the sidebar
-        // updates immediately without needing a page refresh.
         if (currentUser) {
           setUser({ ...currentUser, sidebar_modules: serialized })
         }
@@ -229,80 +228,93 @@ export function SidebarModulesCard() {
 
   return (
     <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-      <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
-        <div className='flex items-center gap-3'>
-          <IconBadge tone='info' size='title'>
-            <LayoutDashboard />
-          </IconBadge>
-          <div className='min-w-0'>
-            <CardTitle className='text-lg tracking-tight sm:text-xl'>
-              {t('Sidebar Personal Settings')}
-            </CardTitle>
-            <CardDescription className='text-xs sm:text-sm'>
-              {t('Customize sidebar display content')}
-            </CardDescription>
-          </div>
-        </div>
+      <CardHeader className='border-b p-4 sm:px-5 sm:py-4'>
+        <CardTitle className='text-base sm:text-lg'>
+          {t('Sidebar Personal Settings')}
+        </CardTitle>
+        <CardDescription className='text-xs sm:text-sm'>
+          {t('Customize sidebar display content')}
+        </CardDescription>
       </CardHeader>
-      <CardContent className='space-y-4 p-3 sm:space-y-5 sm:p-5'>
-        {visibleSectionDefs.map((section) => {
-          const sectionEnabled = config[section.key]?.enabled !== false
-          return (
-            <div
-              key={section.key}
-              className='bg-background/60 rounded-xl border p-3'
-            >
-              <div className='flex items-start justify-between gap-3'>
-                <div className='min-w-0'>
-                  <p className='text-sm font-medium'>{section.title}</p>
-                  <p className='text-muted-foreground text-xs'>
-                    {section.description}
-                  </p>
-                </div>
-                <Switch
-                  checked={sectionEnabled}
-                  onCheckedChange={(v) => toggleSection(section.key, v)}
-                />
-              </div>
-              <div className='mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1'>
-                {section.modules.map((mod) => (
-                  <div
-                    key={mod.key}
-                    className={`flex min-h-16 items-center justify-between rounded-lg border p-3 ${
-                      sectionEnabled ? '' : 'opacity-50'
-                    }`}
-                  >
-                    <div className='mr-2 min-w-0'>
-                      <p className='truncate text-sm font-medium'>
-                        {mod.title}
-                      </p>
-                      <p className='text-muted-foreground truncate text-xs'>
-                        {mod.description}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={config[section.key]?.[mod.key] !== false}
-                      onCheckedChange={(v) =>
-                        toggleModule(section.key, mod.key, v)
-                      }
-                      disabled={!sectionEnabled}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })}
+      <CardContent className='p-4 sm:p-5'>
+        {visibleSectionDefs.length === 0 && (
+          <p className='text-muted-foreground py-6 text-center text-sm'>
+            {t('No sidebar items to customize')}
+          </p>
+        )}
 
-        <div className='flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end'>
-          <Button variant='outline' onClick={handleReset}>
-            {t('Reset to Default')}
-          </Button>
-          <Button onClick={handleSave} disabled={loading}>
-            {loading ? t('Saving...') : t('Save Changes')}
-          </Button>
+        <div className='flex flex-col gap-5'>
+          {visibleSectionDefs.map((section, index) => {
+            const sectionEnabled = config[section.key]?.enabled !== false
+            const sectionSwitchId = `sidebar-section-${section.key}`
+            return (
+              <div key={section.key}>
+                {index > 0 && <Separator className='mb-5' />}
+                <div className='flex items-center justify-between gap-4'>
+                  <div className='min-w-0'>
+                    <Label
+                      htmlFor={sectionSwitchId}
+                      className='text-sm font-semibold'
+                    >
+                      {section.title}
+                    </Label>
+                    <p className='text-muted-foreground mt-0.5 text-xs sm:text-sm'>
+                      {section.description}
+                    </p>
+                  </div>
+                  <Switch
+                    id={sectionSwitchId}
+                    checked={sectionEnabled}
+                    onCheckedChange={(v) => toggleSection(section.key, v)}
+                    className='shrink-0'
+                  />
+                </div>
+
+                <div className='mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2'>
+                  {section.modules.map((mod) => {
+                    const moduleSwitchId = `sidebar-${section.key}-${mod.key}`
+                    return (
+                      <div
+                        key={mod.key}
+                        className='flex min-h-12 items-center justify-between gap-3 border-t py-2.5'
+                      >
+                        <div className='min-w-0'>
+                          <Label
+                            htmlFor={moduleSwitchId}
+                            className='block truncate text-sm font-normal'
+                          >
+                            {mod.title}
+                          </Label>
+                          <p className='text-muted-foreground truncate text-xs'>
+                            {mod.description}
+                          </p>
+                        </div>
+                        <Switch
+                          id={moduleSwitchId}
+                          checked={config[section.key]?.[mod.key] !== false}
+                          onCheckedChange={(v) =>
+                            toggleModule(section.key, mod.key, v)
+                          }
+                          disabled={!sectionEnabled}
+                          className='shrink-0'
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
         </div>
       </CardContent>
+      <CardFooter className='justify-end gap-2 px-4 py-3 sm:px-5'>
+        <Button variant='outline' onClick={handleReset} className='h-10 sm:h-9'>
+          {t('Reset to Default')}
+        </Button>
+        <Button onClick={handleSave} disabled={loading} className='h-10 sm:h-9'>
+          {loading ? t('Saving...') : t('Save Changes')}
+        </Button>
+      </CardFooter>
     </Card>
   )
 }
