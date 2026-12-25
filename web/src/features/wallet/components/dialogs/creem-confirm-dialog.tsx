@@ -61,10 +61,15 @@ export function CreemConfirmDialog({
             variant='outline'
             onClick={() => onOpenChange(false)}
             disabled={processing}
+            className='min-h-10'
           >
             {t('Cancel')}
           </Button>
-          <Button onClick={onConfirm} disabled={processing}>
+          <Button
+            onClick={onConfirm}
+            disabled={processing}
+            className='min-h-10'
+          >
             {processing && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
             {t('Confirm Payment')}
           </Button>
@@ -78,13 +83,15 @@ export function CreemConfirmDialog({
         </div>
         <div className='flex items-center justify-between'>
           <span className='text-muted-foreground'>{t('Price')}</span>
-          <span className='text-primary font-medium'>
+          <span className='text-primary font-medium tabular-nums'>
             {formatCreemPrice(product.price, product.currency)}
           </span>
         </div>
         <div className='flex items-center justify-between'>
           <span className='text-muted-foreground'>{t('Quota')}</span>
-          <span className='font-medium'>{formatNumber(product.quota)}</span>
+          <span className='font-medium tabular-nums'>
+            {formatNumber(product.quota)}
+          </span>
         </div>
       </div>
     </Dialog>

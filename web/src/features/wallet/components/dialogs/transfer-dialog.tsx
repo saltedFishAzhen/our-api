@@ -98,12 +98,14 @@ export function TransferDialog({
             variant='outline'
             onClick={() => onOpenChange(false)}
             disabled={transferring}
+            className='min-h-10'
           >
             {t('Cancel')}
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={transferring || !canTransfer}
+            className='min-h-10'
           >
             {transferring && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
             {t('Transfer')}
@@ -113,19 +115,16 @@ export function TransferDialog({
     >
       <div className='space-y-4 py-3 sm:space-y-6 sm:py-4'>
         <div className='space-y-2'>
-          <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+          <Label className='text-muted-foreground text-sm font-medium'>
             {t('Available Rewards')}
           </Label>
-          <div className='text-2xl font-semibold'>
+          <div className='text-2xl font-semibold tabular-nums'>
             {formatQuota(availableQuota)}
           </div>
         </div>
 
         <div className='space-y-3'>
-          <Label
-            htmlFor='transfer-amount'
-            className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-          >
+          <Label htmlFor='transfer-amount' className='text-sm font-medium'>
             {t('Transfer Amount')}
           </Label>
           <Input
@@ -136,7 +135,7 @@ export function TransferDialog({
             min={minimumAmount}
             max={maximumAmount}
             step={minimumAmount}
-            className='font-mono text-lg'
+            className='h-10 text-base tabular-nums'
           />
           <p className='text-muted-foreground text-xs'>
             {t('Minimum:')} {formatQuota(minimumQuota)}

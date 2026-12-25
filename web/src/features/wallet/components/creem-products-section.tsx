@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/format'
 
@@ -31,46 +31,44 @@ interface CreemProductsSectionProps {
   loading?: boolean
 }
 
-export function CreemProductsSection({
-  products,
-  onProductSelect,
-  loading,
-}: CreemProductsSectionProps) {
+export function CreemProductsSection(props: CreemProductsSectionProps) {
   const { t } = useTranslation()
 
-  if (loading) {
+  if (props.loading) {
     return (
-      <div className='grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className='h-24 rounded-lg' />
+      <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+        {['creem-1', 'creem-2', 'creem-3'].map((key) => (
+          <Skeleton key={key} className='h-16 rounded-xl' />
         ))}
       </div>
     )
   }
 
-  if (!Array.isArray(products) || products.length === 0) {
+  if (!Array.isArray(props.products) || props.products.length === 0) {
     return null
   }
 
   return (
-    <div className='grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
-      {products.map((product) => (
-        <Card
+    <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+      {props.products.map((product) => (
+        <Button
           key={product.productId}
-          data-card-hover='false'
-          className='cursor-pointer'
-          onClick={() => onProductSelect(product)}
+          variant='outline'
+          className='h-auto min-h-16 w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left whitespace-normal'
+          onClick={() => props.onProductSelect(product)}
         >
-          <CardContent className='p-3 text-center sm:p-4'>
-            <div className='mb-2 text-lg font-medium'>{product.name}</div>
-            <div className='text-muted-foreground mb-2 text-sm'>
+          <span className='flex min-w-0 flex-col items-start gap-0.5'>
+            <span className='max-w-full truncate text-sm font-semibold'>
+              {product.name}
+            </span>
+            <span className='text-muted-foreground max-w-full truncate text-xs font-normal'>
               {t('Quota')}: {formatNumber(product.quota)}
-            </div>
-            <div className='text-primary text-lg font-semibold'>
-              {formatCreemPrice(product.price, product.currency)}
-            </div>
-          </CardContent>
-        </Card>
+            </span>
+          </span>
+          <span className='text-primary shrink-0 text-base font-semibold tabular-nums'>
+            {formatCreemPrice(product.price, product.currency)}
+          </span>
+        </Button>
       ))}
     </div>
   )
