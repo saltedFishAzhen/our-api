@@ -259,11 +259,11 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
           </span>
         </CardTitle>
         <CardDescription className='min-w-0'>
-          <span className='block truncate font-mono text-xs'>
+          <span className='block truncate text-xs tabular-nums'>
             {props.artifact.key}
           </span>
           {props.artifact.mime_type ? (
-            <span className='block truncate font-mono text-[11px]'>
+            <span className='block truncate text-xs'>
               {props.artifact.mime_type}
             </span>
           ) : null}
@@ -423,7 +423,7 @@ export function TaskArtifactsCell(props: { log: TaskLog }) {
     )
   }
   if (!shouldLoadTaskArtifacts(props.log, true)) {
-    return <span className='text-muted-foreground/60 text-xs'>-</span>
+    return <span className='text-muted-foreground text-xs'>-</span>
   }
   if (previewMode === 'legacy-suno') {
     return <LegacyAudioPreview taskId={props.log.task_id} />

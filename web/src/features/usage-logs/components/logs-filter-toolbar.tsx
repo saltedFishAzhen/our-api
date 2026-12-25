@@ -70,8 +70,8 @@ export function LogsFilterField(props: LogsFilterFieldProps) {
   return (
     <div
       className={cn(
-        'min-w-0 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:text-sm [&_[data-slot=select-value]]:leading-5',
-        props.wide && 'sm:col-span-2',
+        'w-full min-w-0 sm:w-auto [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:text-sm [&_[data-slot=select-value]]:leading-5',
+        props.wide && 'sm:min-w-64',
         props.className
       )}
     >
@@ -84,6 +84,10 @@ export function LogsFilterInput(props: ComponentProps<typeof Input>) {
   return (
     <Input
       {...props}
+      aria-label={
+        props['aria-label'] ??
+        (typeof props.placeholder === 'string' ? props.placeholder : undefined)
+      }
       autoComplete='off'
       className={cn('h-8 min-w-0 text-sm leading-5', props.className)}
     />
@@ -92,7 +96,9 @@ export function LogsFilterInput(props: ComponentProps<typeof Input>) {
 
 export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
   const { t } = useTranslation()
-  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(
+    () => props.hasAdvancedActiveFilters === true
+  )
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const isMobile = useMediaQuery('(max-width: 640px)')
 
@@ -118,7 +124,7 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
       onClick={() => setAdvancedOpen((open) => !open)}
       aria-expanded={advancedOpen}
       className={cn(
-        'text-muted-foreground hover:text-foreground gap-1 px-2',
+        'text-muted-foreground hover:text-foreground h-8 gap-1 px-2',
         props.hasAdvancedActiveFilters &&
           !advancedOpen &&
           'text-primary hover:text-primary'
@@ -126,7 +132,10 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
     >
       {advancedOpen ? t('Collapse') : t('Expand')}
       {activeAdvancedCount > 0 && (
-        <Badge className='ml-0.5 size-5 justify-center p-0 text-[10px]'>
+        <Badge
+          variant='secondary'
+          className='ml-0.5 size-5 justify-center p-0 text-xs'
+        >
           {activeAdvancedCount}
         </Badge>
       )}
@@ -141,138 +150,126 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
 
   if (isMobile && props.mobilePinnedFilters != null) {
     return (
-      <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-        <DataTableMobileFilterPanel
-          compact={props.compactMobile}
-          className={props.className}
-          actions={
-            <>
-              {props.actionStart}
-              <DrawerTrigger asChild>
+      <div className='shrink-0 [&_button]:!min-h-11 [&_input]:!min-h-11'>
+        <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+          <DataTableMobileFilterPanel
+            compact={props.compactMobile}
+            className={props.className}
+            actions={
+              <>
+                {props.actionStart}
+                <DrawerTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    aria-label={t('Filter')}
+                    className={cn(
+                      'text-muted-foreground hover:text-foreground gap-1 px-2',
+                      props.compactMobile && 'min-h-11 gap-1.5',
+                      activeMobileFilterCount > 0 &&
+                        'text-primary hover:text-primary'
+                    )}
+                  >
+                    {t('Filter')}
+                    {activeMobileFilterCount > 0 && (
+                      <Badge
+                        className={cn(
+                          !props.compactMobile &&
+                            'ml-0.5 size-5 justify-center p-0 text-xs'
+                        )}
+                      >
+                        {activeMobileFilterCount}
+                      </Badge>
+                    )}
+                  </Button>
+                </DrawerTrigger>
                 <Button
                   type='button'
-                  variant='ghost'
-                  aria-label={t('Filter')}
-                  className={cn(
-                    'text-muted-foreground hover:text-foreground gap-1 px-2',
-                    props.compactMobile && 'min-h-9 gap-1.5',
-                    activeMobileFilterCount > 0 &&
-                      'text-primary hover:text-primary'
-                  )}
+                  onClick={props.onSearch}
+                  disabled={props.searchLoading}
+                  aria-busy={props.searchLoading}
                 >
-                  {t('Filter')}
-                  {activeMobileFilterCount > 0 && (
-                    <Badge
-                      className={cn(
-                        !props.compactMobile &&
-                          'ml-0.5 size-5 justify-center p-0 text-[10px]'
-                      )}
-                    >
-                      {activeMobileFilterCount}
-                    </Badge>
-                  )}
+                  {props.searchLoading && <Loader2 className='animate-spin' />}
+                  {t('Search')}
                 </Button>
-              </DrawerTrigger>
-              <Button
-                type='button'
-                onClick={props.onSearch}
-                disabled={props.searchLoading}
-                aria-busy={props.searchLoading}
-              >
-                {props.searchLoading && <Loader2 className='animate-spin' />}
-                {t('Search')}
-              </Button>
-              {props.actionEnd}
-              <DataTableViewOptions table={props.table} />
-            </>
-          }
-        >
-          {props.compactMobile ? (
-            <div className='flex min-w-0 flex-col gap-2.5'>
-              {props.stats}
-              <div className='w-full min-w-0 [&_button]:min-h-9'>
-                {props.mobilePinnedFilters}
+                {props.actionEnd}
+                <DataTableViewOptions table={props.table} />
+              </>
+            }
+          >
+            {props.compactMobile ? (
+              <div className='flex min-w-0 flex-col gap-2.5'>
+                {props.stats}
+                <div className='w-full min-w-0 [&_button]:min-h-11'>
+                  {props.mobilePinnedFilters}
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className='grid gap-2'>
-              <div className='grid gap-2'>{props.mobilePinnedFilters}</div>
-              {props.stats}
-            </div>
-          )}
-        </DataTableMobileFilterPanel>
+            ) : (
+              <div className='grid gap-2'>
+                <div className='grid gap-2'>{props.mobilePinnedFilters}</div>
+                {props.stats}
+              </div>
+            )}
+          </DataTableMobileFilterPanel>
 
-        <DrawerContent className='max-h-[85dvh] p-0'>
-          <div className='mx-auto flex w-full max-w-md flex-1 flex-col overflow-hidden'>
-            <DrawerHeader className='border-border/70 border-b px-4 py-3 text-left'>
-              <DrawerTitle>{t('Filter')}</DrawerTitle>
-              <DrawerDescription>
-                {t('Adjust filters, then search to refresh the logs.')}
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3'>
-              {props.mobileFilters ?? (
-                <>
-                  {props.primaryFilters}
-                  {props.advancedFilters}
-                </>
-              )}
+          <DrawerContent className='max-h-[85dvh] p-0'>
+            <div className='mx-auto flex w-full max-w-md flex-1 flex-col overflow-hidden'>
+              <DrawerHeader className='border-border/70 border-b px-4 py-3 text-left'>
+                <DrawerTitle>{t('Filter')}</DrawerTitle>
+                <DrawerDescription>
+                  {t('Adjust filters, then search to refresh the logs.')}
+                </DrawerDescription>
+              </DrawerHeader>
+              <div className='flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-3 [&_[data-slot=select-trigger]]:min-h-11 [&_input]:min-h-11'>
+                {props.mobileFilters ?? (
+                  <>
+                    {props.primaryFilters}
+                    {props.advancedFilters}
+                  </>
+                )}
+              </div>
+              <DrawerFooter className='border-border/70 grid grid-cols-2 gap-2 border-t px-4 py-3'>
+                <Button
+                  type='button'
+                  variant='outline'
+                  onClick={handleMobileReset}
+                  disabled={!props.hasActiveFilters}
+                >
+                  {t('Reset')}
+                </Button>
+                <Button
+                  type='button'
+                  onClick={handleMobileSearch}
+                  disabled={props.searchLoading}
+                >
+                  {props.searchLoading && <Loader2 className='animate-spin' />}
+                  {t('Search')}
+                </Button>
+              </DrawerFooter>
             </div>
-            <DrawerFooter className='border-border/70 grid grid-cols-2 gap-2 border-t px-4 py-3'>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={handleMobileReset}
-                disabled={!props.hasActiveFilters}
-              >
-                {t('Reset')}
-              </Button>
-              <Button
-                type='button'
-                onClick={handleMobileSearch}
-                disabled={props.searchLoading}
-              >
-                {props.searchLoading && <Loader2 className='animate-spin' />}
-                {t('Search')}
-              </Button>
-            </DrawerFooter>
-          </div>
-        </DrawerContent>
-      </Drawer>
+          </DrawerContent>
+        </Drawer>
+      </div>
     )
   }
 
   return (
     <div
       className={cn(
-        'bg-card/50 rounded-lg border p-2.5 sm:p-3',
+        'bg-card rounded-xl border p-3 sm:px-3.5 sm:py-3',
         props.className
       )}
     >
-      <div className='flex flex-wrap items-start gap-2'>
-        <div className='grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
+      <div className='flex flex-wrap items-center justify-between gap-2.5'>
+        <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
           {props.primaryFilters}
+          {advancedToggle}
         </div>
-        {advancedToggle && (
-          <div className='flex shrink-0 items-center justify-end'>
-            {advancedToggle}
-          </div>
-        )}
-      </div>
-
-      {advancedOpen && props.advancedFilters && (
-        <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
-          {props.advancedFilters}
-        </div>
-      )}
-
-      <div className='mt-2 flex flex-wrap items-center gap-2'>
-        {props.stats}
-        <div className='ms-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2'>
+        <div className='ms-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 [&_button]:h-8'>
           {props.actionStart}
           <Button
             type='button'
-            variant='outline'
+            variant='ghost'
             onClick={props.onReset}
             disabled={!props.hasActiveFilters}
           >
@@ -290,6 +287,18 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
           <DataTableViewOptions table={props.table} />
         </div>
       </div>
+
+      {advancedOpen && props.advancedFilters && (
+        <div className='border-border mt-3 grid grid-cols-1 gap-2.5 border-t pt-3 sm:grid-cols-2 lg:grid-cols-4'>
+          {props.advancedFilters}
+        </div>
+      )}
+
+      {props.stats && (
+        <div className='border-border mt-3 flex flex-wrap items-center gap-2 border-t pt-3'>
+          {props.stats}
+        </div>
+      )}
     </div>
   )
 }

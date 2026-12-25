@@ -21,9 +21,8 @@ import { getRouteApi } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatLogQuota } from '@/lib/format'
+import { formatLogQuota, formatNumber } from '@/lib/format'
 import { requireServerSuccess } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import { getLogStats, getUserLogStats } from '../api'
 import { DEFAULT_LOG_STATS } from '../constants'
@@ -31,22 +30,6 @@ import { buildApiParams } from '../lib/utils'
 import { useLogsViewScope, useUsageLogsContext } from './usage-logs-provider'
 
 const route = getRouteApi('/_authenticated/usage-logs/$section')
-
-function StatBadge(props: {
-  label: string
-  value: string | number
-  accent: string
-}) {
-  return (
-    <span className='border-border/60 bg-muted/25 inline-flex h-7 items-center gap-2 rounded-md border px-2.5 text-xs shadow-xs'>
-      <span className={cn('h-3.5 w-0.5 rounded-full', props.accent)} />
-      <span className='text-muted-foreground'>{props.label}</span>
-      <span className='text-foreground/85 font-mono font-semibold tabular-nums'>
-        {props.value}
-      </span>
-    </span>
-  )
-}
 
 export function CommonLogsStats() {
   const { t } = useTranslation()
@@ -78,31 +61,36 @@ export function CommonLogsStats() {
 
   if (isLoading) {
     return (
-      <div className='flex items-center gap-2'>
-        <Skeleton className='h-7 w-[150px] rounded-md' />
-        <Skeleton className='h-7 w-[100px] rounded-md' />
-        <Skeleton className='h-7 w-[120px] rounded-md' />
+      <div className='bg-card flex items-center gap-6 rounded-xl border px-4 py-3'>
+        <Skeleton className='h-11 w-28 rounded-md' />
+        <Skeleton className='h-8 w-24 rounded-md' />
+        <Skeleton className='hidden h-8 w-24 rounded-md sm:block' />
       </div>
     )
   }
 
   return (
-    <div className='flex flex-wrap items-center gap-2'>
-      <StatBadge
-        label={t('Usage')}
-        value={sensitiveVisible ? formatLogQuota(stats?.quota || 0) : '••••'}
-        accent='bg-sky-500/70'
-      />
-      <StatBadge
-        label={t('RPM')}
-        value={stats?.rpm || 0}
-        accent='bg-rose-500/65'
-      />
-      <StatBadge
-        label={t('TPM')}
-        value={stats?.tpm || 0}
-        accent='bg-slate-400/70'
-      />
+    <div className='bg-card flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border px-4 py-3 sm:gap-x-8 sm:py-3.5'>
+      <div className='min-w-0'>
+        <div className='text-muted-foreground text-xs'>{t('Total Cost')}</div>
+        <div className='text-foreground mt-0.5 text-xl font-semibold tabular-nums sm:text-2xl'>
+          {sensitiveVisible ? formatLogQuota(stats?.quota || 0) : '••••'}
+        </div>
+      </div>
+      <div className='border-border flex flex-wrap items-center gap-4 border-l pl-5 sm:gap-6 sm:pl-8'>
+        <div className='flex items-baseline gap-2'>
+          <span className='text-muted-foreground text-xs'>{t('RPM')}</span>
+          <span className='text-muted-foreground text-sm tabular-nums'>
+            {formatNumber(stats?.rpm || 0)}
+          </span>
+        </div>
+        <div className='flex items-baseline gap-2'>
+          <span className='text-muted-foreground text-xs'>{t('TPM')}</span>
+          <span className='text-muted-foreground text-sm tabular-nums'>
+            {formatNumber(stats?.tpm || 0)}
+          </span>
+        </div>
+      </div>
     </div>
   )
 }

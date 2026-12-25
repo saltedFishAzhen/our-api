@@ -19,11 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  dotColorMap,
-  textColorMap,
-  type StatusVariant,
-} from '@/components/status-badge'
+import { textColorMap } from '@/components/status-badge'
 import {
   Tooltip,
   TooltipContent,
@@ -36,20 +32,6 @@ import { cn } from '@/lib/utils'
 import { getFirstResponseTimeColor, getResponseTimeColor } from '../lib/format'
 import type { LogOtherData } from '../types'
 
-/**
- * Softened fills for the full-height timing bar. The bar sits directly beside
- * dense numeric text, so the saturated `dotColorMap` tones (tuned for small
- * dots and badges) read as too high-contrast at that size; a translucent fill
- * keeps the status legible while matching the page's muted palette.
- */
-const barColorMap: Record<StatusVariant, string> = {
-  ...dotColorMap,
-  success: 'bg-success/90',
-  warning: 'bg-warning/80',
-  danger: 'bg-destructive/80',
-  neutral: 'bg-neutral/80',
-}
-
 interface TimingMetricsCellProps {
   useTimeSec: number
   completionTokens: number
@@ -57,10 +39,8 @@ interface TimingMetricsCellProps {
   isStream: boolean
   className?: string
   /**
-   * `bar` (default) draws a full-height color segment beside the labels,
-   * matching the dense desktop table. `dot` swaps that segment for small
-   * status dots inline with each label, matching the lighter-weight status
-   * indicator used elsewhere on the mobile card.
+   * Retained for call-site compatibility. Timing values are plain text and only
+   * use warning or danger color when they are slow.
    */
   indicator?: 'bar' | 'dot'
   compact?: boolean
@@ -68,11 +48,10 @@ interface TimingMetricsCellProps {
 
 export function TimingMetricsCell(props: TimingMetricsCellProps) {
   const { t } = useTranslation()
-  const indicator = props.indicator ?? 'bar'
   const showFirstToken = props.isStream
   const firstTokenSeconds =
     props.frtMs != null && props.frtMs > 0 ? props.frtMs / 1000 : null
-  const firstTokenVariant: StatusVariant =
+  const firstTokenVariant =
     firstTokenSeconds == null
       ? 'neutral'
       : getFirstResponseTimeColor(firstTokenSeconds)
@@ -84,74 +63,39 @@ export function TimingMetricsCell(props: TimingMetricsCellProps) {
     firstTokenSeconds == null ? t('N/A') : formatUseTime(firstTokenSeconds)
   const totalTimeLabel = formatUseTime(props.useTimeSec)
 
-  const labels = (
+  const valueColor = (variant: 'success' | 'warning' | 'danger' | 'neutral') =>
+    variant === 'warning' || variant === 'danger'
+      ? textColorMap[variant]
+      : 'text-foreground'
+
+  return (
     <div
       className={cn(
-        'flex min-h-8 min-w-0 flex-col justify-center gap-0.5 text-xs leading-tight',
+        'flex min-w-0 flex-col justify-center gap-0.5 text-xs leading-tight',
         props.compact &&
-          'min-h-0 flex-row flex-wrap items-center gap-x-2.5 gap-y-1'
+          'flex-row flex-wrap items-center justify-end gap-x-2.5 gap-y-1',
+        props.className
       )}
     >
       {showFirstToken && (
-        <div className='flex items-baseline gap-1.5'>
-          {indicator === 'dot' && (
-            <span
-              aria-hidden
-              className={cn(
-                'size-1.5 shrink-0 rounded-full',
-                dotColorMap[firstTokenVariant]
-              )}
-            />
-          )}
+        <div
+          data-table-text='secondary'
+          className='flex items-baseline gap-1.5'
+        >
           <span className='text-muted-foreground shrink-0'>
             {t('First token')}
           </span>
-          <span className={cn('tabular-nums', textColorMap[firstTokenVariant])}>
+          <span className={cn('tabular-nums', valueColor(firstTokenVariant))}>
             {firstTokenLabel}
           </span>
         </div>
       )}
-      <div className='flex items-baseline gap-1.5'>
-        {indicator === 'dot' && (
-          <span
-            aria-hidden
-            className={cn(
-              'size-1.5 shrink-0 rounded-full',
-              dotColorMap[totalTimeVariant]
-            )}
-          />
-        )}
+      <div data-table-text='secondary' className='flex items-baseline gap-1.5'>
         <span className='text-muted-foreground shrink-0'>{t('Duration')}</span>
-        <span className={cn('tabular-nums', textColorMap[totalTimeVariant])}>
+        <span className={cn('tabular-nums', valueColor(totalTimeVariant))}>
           {totalTimeLabel}
         </span>
       </div>
-    </div>
-  )
-
-  if (indicator === 'dot') {
-    return (
-      <div className={cn('flex items-stretch', props.className)}>{labels}</div>
-    )
-  }
-
-  return (
-    <div className={cn('flex items-stretch gap-2', props.className)}>
-      <span
-        aria-hidden
-        className={cn(
-          'flex w-1 shrink-0 flex-col overflow-hidden rounded-full',
-          !showFirstToken && barColorMap[totalTimeVariant]
-        )}
-      >
-        {showFirstToken && (
-          <>
-            <span className={cn('flex-1', barColorMap[firstTokenVariant])} />
-            <span className={cn('flex-1', barColorMap[totalTimeVariant])} />
-          </>
-        )}
-      </span>
-      {labels}
     </div>
   )
 }
@@ -190,9 +134,10 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
       )}
     >
       <span
+        data-table-text='secondary'
         className={cn(
-          'inline-flex items-center gap-1 font-medium',
-          props.isStream ? 'text-info' : 'text-muted-foreground'
+          'inline-flex items-center gap-1',
+          props.isStream ? 'text-foreground' : 'text-muted-foreground'
         )}
       >
         {streamLabel}
@@ -221,7 +166,10 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
       </span>
       {(!props.compact ||
         (props.isStream && props.tokensPerSecond != null)) && (
-        <span className='text-muted-foreground/60 px-0.5 tabular-nums'>
+        <span
+          data-table-text='secondary'
+          className='text-muted-foreground tabular-nums'
+        >
           {tpsLabel}
         </span>
       )}

@@ -49,22 +49,23 @@ function ModelBadgeContent(props: ModelBadgeProps & { copyable: boolean }) {
 
   return (
     <StatusBadge
+      type='text'
       copyText={props.modelName}
       copyable={props.copyable}
       size='sm'
+      variant='neutral'
       showDot={!provider?.icon}
-      autoColor={provider?.icon ? undefined : props.modelName}
       className={cn(
-        'border-border/60 bg-muted/30 h-6 max-w-none gap-1.5 rounded-md border px-2 [font-family:var(--font-body)]',
-        provider?.icon && 'text-foreground',
-        props.wrapText && 'h-auto min-h-6 max-w-full py-px whitespace-normal',
+        'text-foreground !font-semibold max-w-full gap-1.5 py-0.5 [font-family:var(--font-body)]',
+        props.wrapText &&
+          'min-h-6 max-w-full py-px whitespace-normal !font-medium',
         props.className
       )}
     >
       <span
         className={cn(
-          'flex items-center gap-1.5',
-          props.wrapText ? 'max-w-full min-w-0' : 'max-w-none'
+          'flex min-w-0 items-center gap-1.5',
+          props.wrapText ? 'max-w-full' : 'max-w-full'
         )}
       >
         {provider?.icon && (
@@ -80,7 +81,7 @@ function ModelBadgeContent(props: ModelBadgeProps & { copyable: boolean }) {
           className={
             props.wrapText
               ? 'line-clamp-2 leading-5 [overflow-wrap:anywhere]'
-              : 'whitespace-nowrap'
+              : 'truncate'
           }
         >
           {props.modelName}
@@ -120,7 +121,7 @@ export function ModelBadge(props: ModelBadgeProps) {
           aria-label={modelLabel}
           size='sm'
           iconClassName='hidden'
-          className='h-auto min-h-8 max-w-full min-w-0 justify-start px-0 py-0 text-left font-normal whitespace-normal'
+          className='h-auto min-h-10 max-w-full min-w-0 justify-start px-0 py-0 text-left font-normal whitespace-normal sm:min-h-8'
         >
           <ModelBadgeContent {...props} copyable={false} />
         </CopyButton>
@@ -185,7 +186,7 @@ export function ModelBadge(props: ModelBadgeProps) {
               <span className='text-muted-foreground text-xs'>
                 {t('Request Model:')}
               </span>
-              <span className='truncate font-mono text-xs font-medium'>
+              <span className='truncate text-sm font-medium tabular-nums'>
                 {props.modelName}
               </span>
             </div>
@@ -193,7 +194,7 @@ export function ModelBadge(props: ModelBadgeProps) {
               <span className='text-muted-foreground text-xs'>
                 {t('Actual Model:')}
               </span>
-              <span className='truncate font-mono text-xs font-medium'>
+              <span className='truncate text-sm font-medium tabular-nums'>
                 {props.actualModel}
               </span>
             </div>

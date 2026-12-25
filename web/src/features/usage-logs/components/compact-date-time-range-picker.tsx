@@ -129,7 +129,7 @@ export function CompactDateTimeRangePicker({
             variant='outline'
             aria-label={label}
             className={cn(
-              'w-full justify-start gap-2 px-2.5 text-sm leading-5 font-normal tabular-nums',
+              'h-9 w-full justify-start gap-2 px-2.5 text-sm leading-5 font-normal tabular-nums max-sm:h-11',
               !start && !end && 'text-muted-foreground',
               className
             )}
@@ -158,7 +158,7 @@ export function CompactDateTimeRangePicker({
                 value={draftStart}
                 aria-label={t('Start Time')}
                 onChange={(e) => setDraftStart(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='h-10 text-sm leading-5 tabular-nums sm:h-9'
               />
             </div>
             <span className='text-muted-foreground hidden pb-2 text-xs sm:block'>
@@ -174,7 +174,7 @@ export function CompactDateTimeRangePicker({
                 value={draftEnd}
                 aria-label={t('End Time')}
                 onChange={(e) => setDraftEnd(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='h-10 text-sm leading-5 tabular-nums sm:h-9'
               />
             </div>
           </div>
@@ -184,7 +184,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-9 flex-1 px-2 text-xs sm:h-8'
               onClick={() => applyPreset('today')}
             >
               {t('Today')}
@@ -193,7 +193,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-9 flex-1 px-2 text-xs sm:h-8'
               onClick={() => applyPreset('7d')}
             >
               {t('7 Days')}
@@ -202,7 +202,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-9 flex-1 px-2 text-xs sm:h-8'
               onClick={() => applyPreset('week')}
             >
               {t('This week')}
@@ -211,7 +211,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-9 flex-1 px-2 text-xs sm:h-8'
               onClick={() => applyPreset('30d')}
             >
               {t('30 Days')}
@@ -220,7 +220,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-9 flex-1 px-2 text-xs sm:h-8'
               onClick={() => applyPreset('month')}
             >
               {t('Current month')}
@@ -228,7 +228,7 @@ export function CompactDateTimeRangePicker({
           </div>
 
           <div className='flex justify-end'>
-            <Button size='sm' className='h-8' onClick={applyDraft}>
+            <Button size='sm' className='h-10 sm:h-9' onClick={applyDraft}>
               {t('Confirm')}
             </Button>
           </div>

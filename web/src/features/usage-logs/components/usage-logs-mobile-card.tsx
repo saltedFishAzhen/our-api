@@ -30,18 +30,10 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import { LOG_TYPE_ENUM } from '../constants'
 import type { UsageLog } from '../data/schema'
 import { TASK_MOBILE_SUMMARY_FIELDS } from '../lib/task-mobile-layout'
 import type { LogCategory } from '../types'
 import { CommonLogMobileCard } from './common-log-mobile-card'
-
-const logTypeRowTint: Record<number, string> = {
-  [LOG_TYPE_ENUM.ERROR]:
-    'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200/50 dark:border-rose-900/30',
-  [LOG_TYPE_ENUM.REFUND]:
-    'bg-blue-50/30 dark:bg-blue-950/15 border-blue-200/50 dark:border-blue-900/30',
-}
 
 interface UsageLogsMobileListProps<TData> {
   table: Table<TData>
@@ -61,7 +53,7 @@ function UsageLogsMobileSkeleton(props: { separate: boolean }) {
       className={
         props.separate
           ? 'min-w-0 space-y-3'
-          : 'border-border/50 bg-card overflow-hidden rounded-lg border'
+          : 'border-border/50 bg-card overflow-hidden rounded-xl border'
       }
     >
       {[1, 2, 3].map((i) => (
@@ -114,7 +106,7 @@ function CompactCell<TData>({
       {cell ? (
         flexRender(cell.column.columnDef.cell, cell.getContext())
       ) : (
-        <span className='text-muted-foreground/50'>{fallback}</span>
+        <span className='text-muted-foreground'>{fallback}</span>
       )}
     </div>
   )
@@ -136,11 +128,9 @@ function SummaryField<TData>({
   if (!cell) return null
 
   return (
-    <div
-      className={cn('bg-muted/20 min-w-0 rounded-md px-2 py-1.5', className)}
-    >
+    <div className={cn('min-w-0 py-1', className)}>
       {label != null && label !== '' && (
-        <div className='text-muted-foreground mb-1 text-[11px] leading-none font-medium select-none'>
+        <div className='text-muted-foreground mb-1 text-xs leading-tight select-none'>
           {label}
         </div>
       )}
@@ -182,7 +172,7 @@ function TaskLogsCard<TData>({
         <SummaryField
           label={t('Details')}
           cell={cells.get('fail_reason')}
-          className='col-span-2 bg-transparent px-0 py-0'
+          className='col-span-2 px-0 py-1'
         />
       </div>
     </div>
@@ -229,7 +219,7 @@ function DrawingLogsCard<TData>({
         <SummaryField
           label={t('Fail Reason')}
           cell={cells.get('fail_reason')}
-          className='col-span-2 bg-transparent px-0 py-0'
+          className='col-span-2 px-0 py-1'
         />
       </div>
     </div>
@@ -258,7 +248,7 @@ export function UsageLogsMobileList<TData>({
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-lg border p-6'>
+      <div className='bg-card rounded-xl border p-6'>
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -277,7 +267,7 @@ export function UsageLogsMobileList<TData>({
       className={cn(
         logCategory === 'common'
           ? 'min-w-0 space-y-3'
-          : 'border-border/50 bg-card overflow-hidden rounded-lg border'
+          : 'border-border/50 bg-card overflow-hidden rounded-xl border'
       )}
     >
       {rows.map((row) => {
@@ -285,19 +275,13 @@ export function UsageLogsMobileList<TData>({
           row.getVisibleCells().map((cell) => [cell.column.id, cell])
         )
 
-        const logType = (row.original as Record<string, unknown>).type as
-          | number
-          | undefined
-        const tintClass = logType != null ? (logTypeRowTint[logType] ?? '') : ''
-
         return (
           <div
             key={row.id}
             className={cn(
               logCategory === 'common'
-                ? 'border-border/60 bg-card min-w-0 rounded-xl border p-3.5'
-                : 'border-border/40 border-b border-l-2 border-l-transparent p-3 transition-colors last:border-b-0',
-              tintClass
+                ? 'border-border bg-card min-w-0 rounded-xl border p-4'
+                : 'border-border border-b p-3.5 transition-colors last:border-b-0'
             )}
           >
             {logCategory === 'common' && (

@@ -55,7 +55,7 @@ function TaskDetailsCell(props: {
       <div className='flex max-w-[220px] flex-col items-start gap-1'>
         <button
           type='button'
-          className='text-foreground inline-flex items-center gap-1 text-xs font-medium hover:underline'
+          className='text-foreground inline-flex items-center gap-1 font-medium hover:underline'
           onClick={() => setDialogOpen(true)}
         >
           <HugeiconsIcon
@@ -67,7 +67,7 @@ function TaskDetailsCell(props: {
           {t('View details')}
         </button>
         {props.log.fail_reason ? (
-          <span className='max-w-full truncate text-xs text-red-600 dark:text-red-400'>
+          <span className='text-destructive max-w-full truncate'>
             {translateServerText(t, props.log.fail_reason)}
           </span>
         ) : null}
@@ -99,15 +99,15 @@ export function useTaskLogsColumns(
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate font-mono text-xs tabular-nums'>
+              <span className='truncate tabular-nums'>
                 {formatTimestampToDate(submitTime, 'seconds')}
               </span>
               {log.finish_time ? (
-                <span className='text-muted-foreground/60 truncate font-mono text-[11px] tabular-nums'>
+                <span className='text-muted-foreground truncate text-xs tabular-nums'>
                   {formatTimestampToDate(log.finish_time, 'seconds')}
                 </span>
               ) : (
-                <span className='text-muted-foreground/50 text-[11px]'>-</span>
+                <span className='text-muted-foreground text-xs'>-</span>
               )}
             </div>
           )
@@ -145,7 +145,7 @@ export function useTaskLogsColumns(
                 <Avatar className='ring-border/60 size-6 ring-1 max-sm:hidden'>
                   <AvatarFallback
                     className={cn(
-                      'text-[11px] font-semibold',
+                      'text-xs font-medium',
                       !sensitiveVisible && 'bg-muted text-muted-foreground'
                     )}
                     style={
@@ -173,14 +173,14 @@ export function useTaskLogsColumns(
           cell: ({ row }) => {
             const plugin = row.original.admin_info?.task_plugin
             if (!plugin) {
-              return <span className='text-muted-foreground/60 text-xs'>-</span>
+              return <span className='text-muted-foreground text-xs'>-</span>
             }
             return (
               <div className='flex max-w-[170px] flex-col gap-0.5'>
                 <span className='truncate text-xs font-medium'>
                   {plugin.name || plugin.key}
                 </span>
-                <span className='text-muted-foreground truncate font-mono text-[11px]'>
+                <span className='text-muted-foreground truncate text-xs'>
                   {plugin.key}
                   {plugin.version ? ` @ ${plugin.version}` : ''}
                 </span>
@@ -188,7 +188,7 @@ export function useTaskLogsColumns(
                   <PluginAuthorLink
                     author={plugin.author}
                     showUrl
-                    className='text-muted-foreground text-[11px]'
+                    className='text-muted-foreground text-xs'
                   />
                 ) : null}
               </div>
@@ -206,7 +206,7 @@ export function useTaskLogsColumns(
           const log = row.original
           const taskId = row.getValue('task_id') as string
           if (!taskId) {
-            return <span className='text-muted-foreground/60 text-xs'>-</span>
+            return <span className='text-muted-foreground text-xs'>-</span>
           }
           return (
             <div className='flex max-w-[170px] flex-col gap-0.5'>
@@ -215,9 +215,10 @@ export function useTaskLogsColumns(
                 copyText={taskId}
                 variant='neutral'
                 size='sm'
-                className='border-border/60 bg-muted/30 !text-foreground max-w-full truncate rounded-md border px-1.5 py-0.5 font-mono'
+                type='text'
+                className='text-foreground max-w-full truncate'
               />
-              <span className='text-muted-foreground/60 truncate text-[11px]'>
+              <span className='text-muted-foreground truncate text-xs'>
                 {t(log.platform)} · {t(taskActionMapper.getLabel(log.action))}
               </span>
             </div>

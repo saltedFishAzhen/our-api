@@ -23,13 +23,15 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
-import { GroupBadge } from '@/components/group-badge'
-import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import dayjs from '@/lib/dayjs'
-import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import {
+  formatLogQuota,
+  formatNumber,
+  formatTimestampToDate,
+} from '@/lib/format'
 
 import type { UsageLog } from '../data/schema'
 import { formatModelName, logTokenName, parseLogOther } from '../lib/format'
@@ -122,8 +124,9 @@ export function CommonLogMobileCard<TData>(props: {
     selected?.visible && (!selected.sensitive || context.sensitiveVisible)
       ? selected
       : undefined
-  const metadata: FieldName[] = ['user', 'channel', 'token', 'group']
-  const visibleMetadata = metadata.filter((id) => fields[id].visible)
+  const visibleMetadata: FieldName[] = (
+    ['user', 'channel'] as FieldName[]
+  ).filter((id) => fields[id].visible)
   const costCell = props.cells.get('quota')
   const contentCell = props.cells.get('content')
   const channelCell = props.cells.get('channel')
@@ -141,11 +144,18 @@ export function CommonLogMobileCard<TData>(props: {
       cacheRead > 0 ||
       cacheWrite > 0)
 
+  let typeTextClass = 'text-muted-foreground'
+  if (other?.empty_failure) {
+    typeTextClass = 'text-warning'
+  } else if (log.type === 5) {
+    typeTextClass = 'text-destructive'
+  }
+
   return (
-    <div className='min-w-0 space-y-2.5 text-sm leading-5'>
-      <div className='flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2'>
+    <div className='min-w-0 space-y-2 text-sm leading-5'>
+      <div className='flex min-w-0 items-center justify-between gap-3'>
         {fields.model.visible && (
-          <div className='min-w-0 flex-[1_1_10rem]'>
+          <div className='min-w-0 flex-1'>
             <ModelBadge
               modelName={model.name}
               actualModel={model.actualModel}
@@ -156,42 +166,59 @@ export function CommonLogMobileCard<TData>(props: {
           </div>
         )}
         {fields.cost.visible && costCell && (
-          <div className='ml-auto max-w-full min-w-0 self-center [overflow-wrap:anywhere] [&_.inline-flex]:h-auto [&_.inline-flex]:min-h-6 [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap'>
+          <div className='shrink-0 text-right text-base tabular-nums'>
             {flexRender(costCell.column.columnDef.cell, costCell.getContext())}
           </div>
         )}
       </div>
-      <div
-        className='grid min-w-0 grid-cols-2 items-stretch gap-x-3'
-        data-slot='log-time-and-timing'
-      >
-        {fields.time.visible && (
-          <div className='flex min-w-0 flex-col items-start justify-between gap-1'>
-            <StatusBadge
-              label={t(config.label)}
-              variant={config.color as StatusVariant}
-              copyable={false}
-              showDot
-              className='h-5 px-0 text-xs'
-            />
+
+      {(fields.time.visible || fields.token.visible) && (
+        <div className='flex min-w-0 items-center justify-between gap-3'>
+          {fields.time.visible ? (
             <Button
               variant='ghost'
               aria-label={`${t('Time')}: ${fields.time.value}`}
               aria-haspopup='dialog'
               onClick={() => setSelectedField('time')}
-              className='text-muted-foreground h-auto min-h-6 px-0 py-0 text-xs font-normal whitespace-normal tabular-nums'
+              className='text-foreground h-auto min-h-10 min-w-0 shrink-0 justify-start px-0 py-1 text-sm font-normal tabular-nums'
             >
-              {dayjs.unix(log.created_at).format('MM-DD HH:mm:ss')}
+              {dayjs.unix(log.created_at).format('MM-DD HH:mm')}
             </Button>
-          </div>
-        )}
+          ) : (
+            <span />
+          )}
+          {fields.token.visible &&
+            (context.sensitiveVisible ? (
+              <Button
+                variant='ghost'
+                aria-label={`${fields.token.label}: ${fields.token.value}`}
+                aria-haspopup='dialog'
+                onClick={() => setSelectedField('token')}
+                className='text-muted-foreground h-auto min-h-10 min-w-0 justify-end gap-1.5 px-0 py-1 text-left text-sm font-normal'
+              >
+                <KeyRound className='size-3.5 shrink-0' aria-hidden='true' />
+                <span className='max-w-40 truncate'>{fields.token.value}</span>
+              </Button>
+            ) : (
+              <span className='text-muted-foreground py-2'>••••</span>
+            ))}
+        </div>
+      )}
+
+      <div
+        data-slot='log-time-and-timing'
+        className='flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1'
+      >
+        <span className={`text-xs font-medium ${typeTextClass}`}>
+          {t(config.label)}
+        </span>
         {timing &&
           (props.cells.has('use_time') || props.cells.has('is_stream')) && (
-            <div className='col-start-2 flex min-w-0 flex-col items-end gap-1 [overflow-wrap:anywhere]'>
+            <div className='flex min-w-0 flex-wrap items-center justify-end gap-x-2.5 gap-y-1 text-xs'>
               {props.cells.has('is_stream') && (
                 <StreamTpsCell
                   compact
-                  className='min-h-5 max-w-full min-w-0 justify-end'
+                  className='max-w-full min-w-0 justify-end'
                   isStream={log.is_stream}
                   isTask={other?.is_task === true}
                   isSyncTask={other?.task_sync === true}
@@ -211,121 +238,116 @@ export function CommonLogMobileCard<TData>(props: {
                   isStream={log.is_stream}
                   indicator='dot'
                   compact
-                  className='min-h-6 max-w-full min-w-0 items-center justify-end [&>div]:justify-end'
+                  className='max-w-full min-w-0 items-center justify-end'
                 />
               )}
             </div>
           )}
       </div>
-      {visibleMetadata.length > 0 && (
-        <div className='grid min-w-0 grid-cols-2 gap-x-4 gap-y-0.5'>
-          {visibleMetadata.map((id) => {
-            const field = fields[id]
-            let fieldContent = <span className='truncate'>{field.value}</span>
-            if (id === 'group') {
-              fieldContent = (
-                <GroupBadge
-                  group={field.value}
-                  type='text'
-                  className='max-w-full text-sm'
-                />
-              )
-            } else if (id === 'token') {
-              fieldContent = (
-                <StatusBadge
-                  label={field.value}
-                  copyable={false}
-                  icon={KeyRound}
-                  className='border-border/60 bg-muted/30 text-foreground max-w-full rounded-md border px-1.5 py-0.5 text-sm'
-                />
-              )
-            }
-            return (
-              <div key={id} className='flex min-w-0 items-center gap-2'>
-                <span className='text-muted-foreground max-w-[40%] shrink-0 text-xs [overflow-wrap:anywhere]'>
-                  {id === 'user' ? (
-                    <Avatar className='ring-border/60 size-6 shrink-0 ring-1'>
-                      <AvatarFallback
-                        className='text-[11px] font-semibold'
-                        style={
-                          context.sensitiveVisible
-                            ? getUserAvatarStyle(log.username)
-                            : undefined
-                        }
+
+      {(visibleMetadata.length > 0 || fields.group.visible || showTokens) && (
+        <div className='flex min-w-0 flex-col gap-1.5'>
+          {visibleMetadata.length > 0 && (
+            <div className='flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1'>
+              {visibleMetadata.map((id) => {
+                const field = fields[id]
+                return (
+                  <div key={id} className='flex min-w-0 items-center gap-1.5'>
+                    {id === 'user' ? (
+                      <Avatar className='size-5 shrink-0'>
+                        <AvatarFallback
+                          className='text-xs font-medium'
+                          style={
+                            context.sensitiveVisible
+                              ? getUserAvatarStyle(log.username)
+                              : undefined
+                          }
+                        >
+                          {context.sensitiveVisible
+                            ? getUserAvatarFallback(log.username)
+                            : '•'}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <span className='text-muted-foreground shrink-0 text-xs'>
+                        {field.label}
+                      </span>
+                    )}
+                    {context.sensitiveVisible ? (
+                      <Button
+                        variant='ghost'
+                        aria-label={`${field.label}: ${field.value}`}
+                        aria-haspopup='dialog'
+                        onClick={() => setSelectedField(id)}
+                        className='text-foreground h-auto min-h-10 max-w-40 min-w-0 px-0 py-1 text-left text-sm font-normal'
                       >
-                        {context.sensitiveVisible
-                          ? getUserAvatarFallback(log.username)
-                          : '•'}
-                      </AvatarFallback>
-                    </Avatar>
-                  ) : (
-                    field.label
-                  )}
+                        <span className='truncate'>{field.value}</span>
+                      </Button>
+                    ) : (
+                      <span className='text-muted-foreground py-1.5'>••••</span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          <div className='text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs [overflow-wrap:anywhere] tabular-nums'>
+            {fields.group.visible && (
+              <span className='min-w-0 [overflow-wrap:anywhere]'>
+                {t('Group')}{' '}
+                <span className='text-foreground'>
+                  {context.sensitiveVisible ? fields.group.value : '••••'}
                 </span>
-                {context.sensitiveVisible ? (
-                  <Button
-                    variant='ghost'
-                    aria-label={`${field.label}: ${field.value}`}
-                    aria-haspopup='dialog'
-                    onClick={() => setSelectedField(id)}
-                    className='text-foreground h-auto min-h-8 min-w-0 flex-1 shrink justify-start px-0 py-1 text-left text-sm font-normal'
-                  >
-                    {fieldContent}
-                  </Button>
-                ) : (
-                  <span className='min-w-0 py-1.5'>••••</span>
-                )}
-              </div>
-            )
-          })}
-          {groupRatio != null &&
-            groupRatio !== 1 &&
-            Number.isFinite(groupRatio) &&
-            props.cells.has('token_name') && (
-              <div className='text-muted-foreground col-span-2 [overflow-wrap:anywhere]'>
-                {t('Group Ratio')}: {groupRatio}×
-              </div>
+                {groupRatio != null &&
+                groupRatio !== 1 &&
+                Number.isFinite(groupRatio) ? (
+                  <span> · {groupRatio}×</span>
+                ) : null}
+              </span>
             )}
+            {showTokens && (
+              <>
+                <span>
+                  {t('Input')}{' '}
+                  <span className='text-foreground'>
+                    {formatNumber(log.prompt_tokens)}
+                  </span>
+                </span>
+                <span>
+                  {t('Output')}{' '}
+                  <span className='text-foreground'>
+                    {formatNumber(log.completion_tokens)}
+                  </span>
+                </span>
+                {cacheRead > 0 && (
+                  <span>
+                    {t('Cache')} ↓ {formatNumber(cacheRead)}
+                  </span>
+                )}
+                {cacheWrite > 0 && (
+                  <span>
+                    {t('Cache')} ↑ {formatNumber(cacheWrite)}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
-      {showTokens && (
-        <div className='text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs [overflow-wrap:anywhere]'>
-          <span>
-            {t('Input')}{' '}
-            <span className='text-foreground tabular-nums'>
-              {log.prompt_tokens.toLocaleString()}
-            </span>
-          </span>
-          <span>
-            {t('Output')}{' '}
-            <span className='text-foreground tabular-nums'>
-              {log.completion_tokens.toLocaleString()}
-            </span>
-          </span>
-          {cacheRead > 0 && (
-            <span>
-              {t('Cache')} ↓ {cacheRead.toLocaleString()}
-            </span>
-          )}
-          {cacheWrite > 0 && (
-            <span>
-              {t('Cache')} ↑ {cacheWrite.toLocaleString()}
-            </span>
-          )}
-        </div>
-      )}
+
       {contentCell && (
-        <div className='relative min-w-0 border-t pt-2 [&_button]:min-h-8 [&_button]:w-full [&_button]:max-w-full [&_button]:pr-5 [&_button]:text-sm [&_button>span]:line-clamp-2 [&_button>span]:[overflow-wrap:anywhere] [&_button>span]:whitespace-normal'>
+        <div className='relative min-w-0 border-t pt-2 [&_button]:min-h-11 [&_button]:w-full [&_button]:max-w-full [&_button]:pr-5 [&_button]:text-sm [&_button>span]:[overflow-wrap:anywhere] [&_button>span]:whitespace-normal'>
           {flexRender(
             contentCell.column.columnDef.cell,
             contentCell.getContext()
           )}
           <ChevronRight
             aria-hidden='true'
-            className='text-primary pointer-events-none absolute top-4 right-0 size-4'
+            className='text-muted-foreground pointer-events-none absolute top-4 right-0 size-4'
           />
         </div>
       )}
+
       <Dialog
         open={!!activeField}
         onOpenChange={(open) => {

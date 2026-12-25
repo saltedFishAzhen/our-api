@@ -48,6 +48,7 @@ import { parseLogOther } from '../lib/format'
 import { fetchLogsByCategory } from '../lib/utils'
 import type { LogCategory } from '../types'
 import { CommonLogsFilterBar } from './common-logs-filter-bar'
+import { CommonLogsStats } from './common-logs-stats'
 import { TaskLogsFilterBar } from './task-logs-filter-bar'
 import { UsageLogsMobileList } from './usage-logs-mobile-card'
 import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
@@ -55,16 +56,16 @@ import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 
 const logTypeRowTint: Record<number, string> = {
-  [LOG_TYPE_ENUM.ERROR]: 'bg-rose-50/40 dark:bg-rose-950/20',
-  [LOG_TYPE_ENUM.REFUND]: 'bg-blue-50/30 dark:bg-blue-950/15',
+  [LOG_TYPE_ENUM.ERROR]: 'bg-destructive/5',
+  [LOG_TYPE_ENUM.REFUND]: 'bg-info/5',
 }
 
 // A no-output upstream failure is tinted apart from ordinary errors.
-const emptyFailureRowTint = 'bg-amber-50 dark:bg-amber-950/30'
+const emptyFailureRowTint = 'bg-warning/10'
 
 // Warning tint for logs where a quota conversion saturated (admin-only marker).
 // Takes precedence over the per-type tint since it flags a billing anomaly.
-const quotaSaturationRowTint = 'bg-amber-50/60 dark:bg-amber-950/25'
+const quotaSaturationRowTint = 'bg-warning/15'
 
 function getColumnVisibilityStorageKey(
   logCategory: LogCategory,
@@ -89,9 +90,20 @@ interface UsageLogsTableProps {
 
 export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
   const { t } = useTranslation()
+  const isCommon = logCategory === 'common'
   const getColumnClassName = useCallback(
-    () => (logCategory === 'common' ? 'py-2' : 'py-3.5'),
-    [logCategory]
+    (columnId: string, _kind: 'header' | 'cell') => {
+      if (!isCommon) return undefined
+      if (columnId === 'quota') return 'text-right'
+      if (columnId === 'content') return 'whitespace-normal'
+      return undefined
+    },
+    [isCommon]
+  )
+  const getRowCellClassName = useCallback(
+    (columnId: string) =>
+      cn(isCommon ? 'py-2.5' : 'py-3.5', getColumnClassName(columnId, 'cell')),
+    [isCommon, getColumnClassName]
   )
   const {
     isAdminView: isAdmin,
@@ -228,66 +240,73 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     ensurePageInRange,
   })
 
-  const isCommon = logCategory === 'common'
-
   return (
-    <DataTablePage
-      table={table}
-      compactPagination={isMobile && isCommon}
-      columns={columns as ColumnDef<Record<string, unknown>>[]}
-      isLoading={isLoadingData}
-      isFetching={isFetching}
-      emptyTitle={t('No Logs Found')}
-      emptyDescription={t(
-        'No usage logs available. Logs will appear here once API calls are made.'
+    <div className='flex h-full min-h-0 flex-col gap-3 sm:gap-3.5'>
+      {isCommon && (
+        <div className='shrink-0'>
+          <CommonLogsStats />
+        </div>
       )}
-      skeletonKeyPrefix='usage-log-skeleton'
-      applyHeaderSize
-      tableClassName={cn(
-        '[&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
-      )}
-      mobile={
-        <UsageLogsMobileList
+      <div className='min-h-0 flex-1'>
+        <DataTablePage
           table={table}
+          compactPagination={isMobile && isCommon}
+          columns={columns as ColumnDef<Record<string, unknown>>[]}
           isLoading={isLoadingData}
-          logCategory={logCategory}
-        />
-      }
-      toolbar={
-        isCommon ? (
-          <CommonLogsFilterBar table={table} />
-        ) : (
-          <TaskLogsFilterBar table={table} logCategory={logCategory} />
-        )
-      }
-      renderRow={(row) => {
-        const logType = (row.original as Record<string, unknown>).type as
-          | number
-          | undefined
-        let tintClass =
-          isCommon && logType != null ? (logTypeRowTint[logType] ?? '') : ''
-        if (isCommon) {
-          const other = parseLogOther(
-            ((row.original as Record<string, unknown>).other as string) ?? ''
-          )
-          if (other?.empty_failure) {
-            tintClass = emptyFailureRowTint
+          isFetching={isFetching}
+          emptyTitle={t('No Logs Found')}
+          emptyDescription={t(
+            'No usage logs available. Logs will appear here once API calls are made.'
+          )}
+          skeletonKeyPrefix='usage-log-skeleton'
+          applyHeaderSize
+          getColumnClassName={getColumnClassName}
+          tableClassName='rounded-xl'
+          mobile={
+            <UsageLogsMobileList
+              table={table}
+              isLoading={isLoadingData}
+              logCategory={logCategory}
+            />
           }
-          if (isAdmin && other?.admin_info?.quota_saturation) {
-            tintClass = quotaSaturationRowTint
+          toolbar={
+            isCommon ? (
+              <CommonLogsFilterBar table={table} />
+            ) : (
+              <TaskLogsFilterBar table={table} logCategory={logCategory} />
+            )
           }
-        }
+          renderRow={(row) => {
+            const logType = (row.original as Record<string, unknown>).type as
+              | number
+              | undefined
+            let tintClass =
+              isCommon && logType != null ? (logTypeRowTint[logType] ?? '') : ''
+            if (isCommon) {
+              const other = parseLogOther(
+                ((row.original as Record<string, unknown>).other as string) ??
+                  ''
+              )
+              if (other?.empty_failure) {
+                tintClass = emptyFailureRowTint
+              }
+              if (isAdmin && other?.admin_info?.quota_saturation) {
+                tintClass = quotaSaturationRowTint
+              }
+            }
 
-        return (
-          <DataTableRow
-            key={row.id}
-            row={row}
-            className={cn('transition-colors', tintClass)}
-            getColumnClassName={getColumnClassName}
-            cellRenderColumns={table.options.columns}
-          />
-        )
-      }}
-    />
+            return (
+              <DataTableRow
+                key={row.id}
+                row={row}
+                className={cn('transition-colors', tintClass)}
+                getColumnClassName={getRowCellClassName}
+                cellRenderColumns={table.options.columns}
+              />
+            )
+          }}
+        />
+      </div>
+    </div>
   )
 }

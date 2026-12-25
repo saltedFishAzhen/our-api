@@ -48,7 +48,6 @@ import { LOG_TYPE_ALL_VALUE, LOG_TYPE_FILTERS } from '../constants'
 import { buildSearchParams } from '../lib/filter'
 import { getDefaultTimeRange } from '../lib/utils'
 import type { CommonLogFilters } from '../types'
-import { CommonLogsStats } from './common-logs-stats'
 import { CompactDateTimeRangePicker } from './compact-date-time-range-picker'
 import { ExportLogsDialog } from './dialogs/export-logs-dialog'
 import {
@@ -262,19 +261,22 @@ export function CommonLogsFilterBar<TData>(
     [handleApply]
   )
 
+  const hasTypeFilter = logType !== LOG_TYPE_ALL_VALUE
   const hasExpandedFilters =
+    !!filters.group ||
+    hasTypeFilter ||
     !!filters.token ||
     !!filters.username ||
     !!filters.channel ||
     !!filters.requestId ||
     !!filters.upstreamRequestId
 
-  const hasTypeFilter = logType !== LOG_TYPE_ALL_VALUE
-  const hasAdditionalFilters =
-    !!filters.model || !!filters.group || hasTypeFilter || hasExpandedFilters
+  const hasAdditionalFilters = !!filters.model || hasExpandedFilters
 
   const expandedFilterCount = [
     filters.token,
+    filters.group,
+    hasTypeFilter ? 'type' : undefined,
     isAdmin ? filters.username : undefined,
     isAdmin ? filters.channel : undefined,
     filters.requestId,
@@ -297,7 +299,6 @@ export function CommonLogsFilterBar<TData>(
     'Only used to find historical logs. New records are available in Audit Logs.'
   )
 
-  const statsBar = <CommonLogsStats />
   const sensitiveToggle = (
     <Tooltip>
       <TooltipTrigger
@@ -307,7 +308,7 @@ export function CommonLogsFilterBar<TData>(
             size='icon'
             onClick={() => setSensitiveVisible(!sensitiveVisible)}
             aria-label={sensitiveVisible ? t('Hide') : t('Show')}
-            className='text-muted-foreground hover:text-foreground size-7 max-sm:size-11'
+            className='text-muted-foreground hover:text-foreground size-8 max-sm:size-11'
           />
         }
       >
@@ -320,7 +321,7 @@ export function CommonLogsFilterBar<TData>(
   )
 
   const dateRangeFilter = (
-    <LogsFilterField wide>
+    <LogsFilterField className='sm:w-[348px]'>
       <CompactDateTimeRangePicker
         start={filters.startTime}
         end={filters.endTime}
@@ -335,7 +336,7 @@ export function CommonLogsFilterBar<TData>(
     </LogsFilterField>
   )
   const modelFilter = (
-    <LogsFilterField>
+    <LogsFilterField className='sm:w-[210px]'>
       <LogsFilterInput
         placeholder={t('Model Name')}
         value={filters.model || ''}
@@ -394,7 +395,7 @@ export function CommonLogsFilterBar<TData>(
             {selectedLogType?.deprecated && (
               <Badge
                 variant='secondary'
-                className='h-4 px-1.5 text-[10px] font-normal'
+                className='h-5 px-1.5 text-xs font-normal'
                 title={deprecatedTypeDescription}
               >
                 {t('Deprecated')}
@@ -420,7 +421,7 @@ export function CommonLogsFilterBar<TData>(
                 {type.deprecated && (
                   <Badge
                     variant='secondary'
-                    className='h-4 px-1.5 text-[10px] font-normal'
+                    className='h-5 px-1.5 text-xs font-normal'
                     title={deprecatedTypeDescription}
                   >
                     {t('Deprecated')}
@@ -435,6 +436,8 @@ export function CommonLogsFilterBar<TData>(
   )
   const advancedFilters = (
     <>
+      {groupFilter}
+      {typeFilter}
       <LogsFilterField>
         <LogsFilterInput
           placeholder={t('Token Name')}
@@ -488,15 +491,12 @@ export function CommonLogsFilterBar<TData>(
     <LogsFilterToolbar
       table={props.table}
       compactMobile
-      stats={statsBar}
       actionStart={sensitiveToggle}
       actionEnd={<ExportLogsDialog />}
       primaryFilters={
         <>
           {dateRangeFilter}
           {modelFilter}
-          {groupFilter}
-          {typeFilter}
         </>
       }
       advancedFilters={advancedFilters}
@@ -509,10 +509,7 @@ export function CommonLogsFilterBar<TData>(
           {advancedFilters}
         </>
       }
-      mobileFilterCount={
-        [filters.model, filters.group, hasTypeFilter].filter(Boolean).length +
-        expandedFilterCount
-      }
+      mobileFilterCount={(filters.model ? 1 : 0) + expandedFilterCount}
       hasAdvancedActiveFilters={hasExpandedFilters}
       advancedFilterCount={expandedFilterCount}
       hasActiveFilters={hasAdditionalFilters}

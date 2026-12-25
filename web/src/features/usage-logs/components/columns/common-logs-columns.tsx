@@ -21,8 +21,7 @@ import { GitBranch, Sparkles, KeyRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { GroupBadge } from '@/components/group-badge'
-import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Popover,
@@ -49,7 +48,11 @@ import { taskUsageUnitLabel } from '@/features/pricing/lib/task-price-display'
 import type { BillingUsageSchema } from '@/features/pricing/types'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
-import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import {
+  formatLogQuota,
+  formatNumber,
+  formatTimestampToDate,
+} from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
@@ -349,6 +352,15 @@ function buildTypeDetailSegments(
   return segments
 }
 
+function getLogTypeTextClass(
+  logType: number,
+  hasEmptyFailure: boolean
+): string {
+  if (hasEmptyFailure) return 'text-warning'
+  if (logType === 5) return 'text-destructive'
+  return 'text-muted-foreground'
+}
+
 export function useCommonLogsColumns(
   isAdmin: boolean,
   isRoot: boolean,
@@ -364,20 +376,23 @@ export function useCommonLogsColumns(
         cell: ({ row }) => {
           const log = row.original
           const timestamp = row.getValue('created_at') as number
-          const config = getLogTypeConfig(log.type, parseLogOther(log.other))
+          const other = parseLogOther(log.other)
+          const config = getLogTypeConfig(log.type, other)
 
           return (
-            <div className='flex min-w-0 flex-col gap-0.5'>
-              <span className='truncate font-mono text-xs tabular-nums'>
+            <div className='flex min-w-0 flex-col gap-1'>
+              <span className='block truncate text-sm tabular-nums'>
                 {formatTimestampToDate(timestamp)}
               </span>
-              <StatusBadge
-                label={t(config.label)}
-                variant={config.color as StatusBadgeProps['variant']}
-                size='sm'
-                copyable={false}
-                className='-ml-1.5 !text-xs [&_span]:!text-xs'
-              />
+              <span
+                data-table-text='secondary'
+                className={cn(
+                  'block truncate',
+                  getLogTypeTextClass(log.type, other?.empty_failure === true)
+                )}
+              >
+                {t(config.label)}
+              </span>
             </div>
           )
         },
@@ -387,7 +402,117 @@ export function useCommonLogsColumns(
           return value.includes(String(row.original.type))
         },
         enableHiding: false,
-        size: 180,
+        size: isAdmin ? 160 : 164,
+      },
+      {
+        accessorKey: 'model_name',
+        header: t('Model'),
+        cell: function ModelCell({ row }) {
+          const log = row.original
+          if (!isDisplayableLogType(log.type)) return null
+
+          const modelInfo = formatModelName(log)
+          const requestPlugins = parseLogOther(log.other)?.request_plugins
+
+          return (
+            <div className='flex w-full min-w-0 flex-col gap-0.5'>
+              <ModelBadge
+                modelName={modelInfo.name}
+                actualModel={modelInfo.actualModel}
+                responseModel={modelInfo.responseModel}
+              />
+              {requestPlugins?.length ? (
+                <RequestPluginLogMarker items={requestPlugins} />
+              ) : null}
+            </div>
+          )
+        },
+        meta: { mobileTitle: true },
+        size: isAdmin ? 156 : 190,
+      },
+      {
+        accessorKey: 'quota',
+        header: t('Cost'),
+        cell: ({ row }) => {
+          const log = row.original
+          if (!isDisplayableLogType(log.type)) return null
+
+          const quota = row.getValue('quota') as number
+          const other = parseLogOther(log.other)
+          return (
+            <div className='flex justify-end'>
+              <LogCostDisplay
+                quota={quota}
+                other={other}
+                showBillingSource={showBillingSource}
+              />
+            </div>
+          )
+        },
+        size: isAdmin ? 88 : 96,
+      },
+      {
+        accessorKey: 'token_name',
+        header: t('Token'),
+        cell: function TokenNameCell({ row }) {
+          const { sensitiveVisible } = useUsageLogsContext()
+          const log = row.original
+          if (!isDisplayableLogType(log.type)) return null
+
+          const tokenName = logTokenName(log, t)
+          if (!tokenName) return null
+
+          const other = parseLogOther(log.other)
+          const displayName = sensitiveVisible ? tokenName : '••••'
+          let group = log.group
+          if (!group) group = other?.group || ''
+          const groupRatio = getGroupRatio(other)
+          let groupText = ''
+          if (group) groupText = sensitiveVisible ? group : '••••'
+
+          return (
+            <div className='flex w-full min-w-0 flex-col gap-0.5'>
+              <TooltipProvider delay={300}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <div className='flex max-w-full min-w-0 items-center gap-1.5' />
+                    }
+                  >
+                    <StatusBadge
+                      type='text'
+                      label={displayName}
+                      icon={KeyRound}
+                      copyText={sensitiveVisible ? log.token_name : undefined}
+                      copyable={sensitiveVisible}
+                      size='sm'
+                      variant='neutral'
+                      className='text-foreground [&_svg]:text-muted-foreground max-w-full gap-1.5'
+                    />
+                  </TooltipTrigger>
+                  {sensitiveVisible && tokenName.length > 12 && (
+                    <TooltipContent side='top' className='max-w-xs break-all'>
+                      {tokenName}
+                    </TooltipContent>
+                  )}
+                </Tooltip>
+              </TooltipProvider>
+              {(group || groupRatio != null) && (
+                <span
+                  data-table-text='secondary'
+                  className='text-muted-foreground block max-w-full truncate tabular-nums'
+                >
+                  {groupText}
+                  {groupText && groupRatio != null ? ' ' : null}
+                  {groupRatio != null
+                    ? `${formatRatioCompact(groupRatio)}x`
+                    : null}
+                </span>
+              )}
+            </div>
+          )
+        },
+        size: isAdmin ? 126 : 150,
       },
     ]
 
@@ -433,28 +558,25 @@ export function useCommonLogsColumns(
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <div className='flex max-w-[160px] flex-col gap-0.5' />
+                      <div className='flex w-full min-w-0 flex-col gap-0.5' />
                     }
                   >
-                    <div className='relative inline-flex w-fit items-center gap-1'>
+                    <div className='relative inline-flex w-fit max-w-full items-center gap-1'>
                       <StatusBadge
+                        type='text'
                         label={channelIdDisplay}
-                        autoColor={String(log.channel)}
                         copyText={String(log.channel)}
                         size='sm'
-                        showDot={false}
-                        className='font-mono'
+                        variant='neutral'
+                        className='text-foreground'
                       />
                       {showMultiKeyIndex && (
-                        <StatusBadge
-                          label={String(multiKeyIndex)}
-                          size='sm'
-                          showDot={false}
-                          copyable={false}
-                          variant='neutral'
-                          className='h-5 min-w-5 justify-center rounded-full px-1 font-mono text-xs'
+                        <span
+                          className='bg-muted text-muted-foreground inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs tabular-nums'
                           aria-label={`${t('Key')} ${multiKeyIndex}`}
-                        />
+                        >
+                          {multiKeyIndex}
+                        </span>
                       )}
                       {hasRetryChain && (
                         <Popover>
@@ -462,14 +584,14 @@ export function useCommonLogsColumns(
                             render={
                               <button
                                 type='button'
-                                className='text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-5 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none'
+                                className='text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none'
                                 aria-label={t('Retry Chain')}
                                 onClick={(e) => e.stopPropagation()}
                               />
                             }
                           >
                             <GitBranch
-                              className='size-3.5 text-amber-500'
+                              className='text-warning size-3.5'
                               aria-hidden='true'
                             />
                           </PopoverTrigger>
@@ -480,7 +602,7 @@ export function useCommonLogsColumns(
                           >
                             <div className='flex flex-col gap-1'>
                               <p className='font-medium'>{t('Retry Chain')}</p>
-                              <p className='text-muted-foreground font-mono break-all'>
+                              <p className='text-muted-foreground break-all'>
                                 {channelChain}
                               </p>
                             </div>
@@ -490,7 +612,8 @@ export function useCommonLogsColumns(
                       {affinity && (
                         <button
                           type='button'
-                          className='absolute -top-1 -right-1 leading-none text-amber-500'
+                          aria-label={t('Channel Affinity')}
+                          className='text-warning hover:text-warning/80 leading-none'
                           onClick={(e) => {
                             e.stopPropagation()
                             setAffinityTarget({
@@ -505,12 +628,15 @@ export function useCommonLogsColumns(
                             setAffinityDialogOpen(true)
                           }}
                         >
-                          <Sparkles className='size-3 fill-current' />
+                          <Sparkles className='size-3.5' aria-hidden='true' />
                         </button>
                       )}
                     </div>
                     {log.channel_name && (
-                      <span className='text-muted-foreground/70 truncate [font-family:var(--font-body)] !text-xs'>
+                      <span
+                        data-table-text='secondary'
+                        className='text-muted-foreground block max-w-full truncate'
+                      >
                         {channelName}
                       </span>
                     )}
@@ -552,6 +678,7 @@ export function useCommonLogsColumns(
               </TooltipProvider>
             )
           },
+          size: 104,
         },
         {
           id: 'user',
@@ -570,17 +697,17 @@ export function useCommonLogsColumns(
             return (
               <button
                 type='button'
-                className='flex items-center gap-1.5 text-left'
+                className='flex max-w-full items-center gap-1.5 text-left'
                 onClick={(e) => {
                   e.stopPropagation()
                   setSelectedUserId(log.user_id)
                   setUserInfoDialogOpen(true)
                 }}
               >
-                <Avatar className='ring-border/60 size-6 ring-1 max-sm:hidden'>
+                <Avatar className='size-6 shrink-0 max-sm:hidden'>
                   <AvatarFallback
                     className={cn(
-                      'text-[11px] font-semibold',
+                      'text-xs font-medium',
                       !sensitiveVisible && 'bg-muted text-muted-foreground'
                     )}
                     style={
@@ -598,12 +725,12 @@ export function useCommonLogsColumns(
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <span className='text-muted-foreground max-w-[100px] truncate text-sm hover:underline' />
+                        <span className='text-muted-foreground min-w-0 truncate hover:underline' />
                       }
                     >
                       {sensitiveVisible ? log.username : '••••'}
                     </TooltipTrigger>
-                    {sensitiveVisible && log.username.length > 12 && (
+                    {sensitiveVisible && log.username.length > 10 && (
                       <TooltipContent side='top'>{log.username}</TooltipContent>
                     )}
                   </Tooltip>
@@ -611,97 +738,87 @@ export function useCommonLogsColumns(
               </button>
             )
           },
+          size: 96,
         }
       )
     }
 
-    columns.push({
-      accessorKey: 'token_name',
-      header: t('Token'),
-      cell: function TokenNameCell({ row }) {
-        const { sensitiveVisible } = useUsageLogsContext()
-        const log = row.original
-        if (!isDisplayableLogType(log.type)) return null
-
-        const tokenName = logTokenName(log, t)
-        if (!tokenName) return null
-
-        const other = parseLogOther(log.other)
-        const displayName = sensitiveVisible ? tokenName : '••••'
-        let group = log.group
-        if (!group) group = other?.group || ''
-        const groupRatio = getGroupRatio(other)
-
-        return (
-          <div className='flex max-w-[200px] flex-col gap-0.5'>
-            <TooltipProvider delay={300}>
-              <Tooltip>
-                <TooltipTrigger render={<div className='max-w-full' />}>
-                  <StatusBadge
-                    label={displayName}
-                    icon={KeyRound}
-                    copyText={sensitiveVisible ? log.token_name : undefined}
-                    size='sm'
-                    showDot={false}
-                    className='border-border/60 bg-muted/30 text-foreground h-6 max-w-full gap-1.5 overflow-hidden rounded-md border px-2 py-0.5 [font-family:var(--font-body)]'
-                  />
-                </TooltipTrigger>
-                {sensitiveVisible && tokenName.length > 16 && (
-                  <TooltipContent side='top' className='max-w-xs break-all'>
-                    {tokenName}
-                  </TooltipContent>
-                )}
-              </Tooltip>
-            </TooltipProvider>
-            {(group || groupRatio != null) && (
-              <span className='block max-w-full truncate text-xs leading-none'>
-                {group ? (
-                  <GroupBadge
-                    group={group}
-                    label={sensitiveVisible ? undefined : '••••'}
-                    type='text'
-                    size='sm'
-                    className='inline align-baseline text-xs leading-none [&>span]:leading-none'
-                  />
-                ) : null}
-                {group && groupRatio != null ? ' ' : null}
-                {groupRatio != null ? (
-                  <span className='text-muted-foreground/60 relative top-px align-baseline tabular-nums'>
-                    {formatRatioCompact(groupRatio)}x
-                  </span>
-                ) : null}
-              </span>
-            )}
-          </div>
-        )
-      },
-      size: 160,
-    })
     columns.push(
       {
-        accessorKey: 'model_name',
-        header: t('Model'),
-        cell: function ModelCell({ row }) {
+        accessorKey: 'prompt_tokens',
+        header: t('Tokens', { context: 'usage' }),
+        cell: ({ row }) => {
           const log = row.original
           if (!isDisplayableLogType(log.type)) return null
 
-          const modelInfo = formatModelName(log)
-          const requestPlugins = parseLogOther(log.other)?.request_plugins
+          const other = parseLogOther(log.other)
+
+          const promptTokens = log.prompt_tokens || 0
+          const completionTokens = log.completion_tokens || 0
+          if (promptTokens === 0 && completionTokens === 0) {
+            return (
+              <span
+                data-table-text='secondary'
+                className='text-muted-foreground'
+              >
+                -
+              </span>
+            )
+          }
+
+          const cacheReadTokens = other?.cache_tokens || 0
+          const cacheWrite5m = other?.cache_creation_tokens_5m || 0
+          const cacheWrite1h = other?.cache_creation_tokens_1h || 0
+          const hasSplitCache = cacheWrite5m > 0 || cacheWrite1h > 0
+          const cacheWriteTokens = hasSplitCache
+            ? cacheWrite5m + cacheWrite1h
+            : other?.cache_creation_tokens || 0
 
           return (
-            <div className='flex w-fit flex-col gap-0.5'>
-              <ModelBadge
-                modelName={modelInfo.name}
-                actualModel={modelInfo.actualModel}
-                responseModel={modelInfo.responseModel}
-              />
-              {requestPlugins?.length ? (
-                <RequestPluginLogMarker items={requestPlugins} />
-              ) : null}
+            <div className='flex flex-col gap-0.5'>
+              <span className='whitespace-nowrap tabular-nums'>
+                {formatNumber(promptTokens)} / {formatNumber(completionTokens)}
+              </span>
+              {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
+                <div
+                  data-table-text='secondary'
+                  className='text-muted-foreground flex items-center gap-1.5 whitespace-nowrap tabular-nums'
+                >
+                  {cacheReadTokens > 0 && (
+                    <span>
+                      {t('Cache')}↓ {formatNumber(cacheReadTokens)}
+                    </span>
+                  )}
+                  {cacheWriteTokens > 0 && (
+                    <span>↑ {formatNumber(cacheWriteTokens)}</span>
+                  )}
+                </div>
+              )}
             </div>
           )
         },
-        meta: { mobileTitle: true },
+        size: isAdmin ? 112 : 120,
+      },
+      {
+        accessorKey: 'use_time',
+        header: t('Timing'),
+        cell: ({ row }) => {
+          const log = row.original
+          if (!isTimingLogType(log.type)) return null
+
+          const useTime = row.getValue('use_time') as number
+          const other = parseLogOther(log.other)
+
+          return (
+            <TimingMetricsCell
+              useTimeSec={useTime}
+              completionTokens={log.completion_tokens}
+              frtMs={other?.frt}
+              isStream={log.is_stream}
+            />
+          )
+        },
+        size: isAdmin ? 108 : 120,
       },
       {
         accessorKey: 'is_stream',
@@ -728,94 +845,8 @@ export function useCommonLogsColumns(
           )
         },
         meta: { label: t('Stream') },
+        size: isAdmin ? 80 : 96,
       },
-      {
-        accessorKey: 'prompt_tokens',
-        header: t('Tokens', { context: 'usage' }),
-        cell: ({ row }) => {
-          const log = row.original
-          if (!isDisplayableLogType(log.type)) return null
-
-          const other = parseLogOther(log.other)
-
-          const promptTokens = log.prompt_tokens || 0
-          const completionTokens = log.completion_tokens || 0
-          if (promptTokens === 0 && completionTokens === 0) {
-            return <span className='text-muted-foreground text-xs'>-</span>
-          }
-
-          const cacheReadTokens = other?.cache_tokens || 0
-          const cacheWrite5m = other?.cache_creation_tokens_5m || 0
-          const cacheWrite1h = other?.cache_creation_tokens_1h || 0
-          const hasSplitCache = cacheWrite5m > 0 || cacheWrite1h > 0
-          const cacheWriteTokens = hasSplitCache
-            ? cacheWrite5m + cacheWrite1h
-            : other?.cache_creation_tokens || 0
-
-          return (
-            <div className='flex flex-col gap-0.5'>
-              <span className='font-mono text-xs font-medium tabular-nums'>
-                {promptTokens.toLocaleString()} /{' '}
-                {completionTokens.toLocaleString()}
-              </span>
-              {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='flex items-center gap-1 text-[11px]'>
-                  {cacheReadTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
-                    </span>
-                  )}
-                  {cacheWriteTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      ↑ {cacheWriteTokens.toLocaleString()}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        },
-      },
-      {
-        accessorKey: 'quota',
-        header: t('Cost'),
-        cell: ({ row }) => {
-          const log = row.original
-          if (!isDisplayableLogType(log.type)) return null
-
-          const quota = row.getValue('quota') as number
-          const other = parseLogOther(log.other)
-          return (
-            <LogCostDisplay
-              quota={quota}
-              other={other}
-              showBillingSource={showBillingSource}
-            />
-          )
-        },
-      },
-
-      {
-        accessorKey: 'use_time',
-        header: t('Timing'),
-        cell: ({ row }) => {
-          const log = row.original
-          if (!isTimingLogType(log.type)) return null
-
-          const useTime = row.getValue('use_time') as number
-          const other = parseLogOther(log.other)
-
-          return (
-            <TimingMetricsCell
-              useTimeSec={useTime}
-              completionTokens={log.completion_tokens}
-              frtMs={other?.frt}
-              isStream={log.is_stream}
-            />
-          )
-        },
-      },
-
       {
         accessorKey: 'content',
         header: t('Details'),
@@ -846,26 +877,25 @@ export function useCommonLogsColumns(
           )
           const primary = segments[0]
           const hasMore = segments.length > 1
-          let primaryTextClass = 'text-foreground'
+          let primaryTextClass =
+            'text-muted-foreground group-hover:text-foreground'
           if (primary?.muted) {
-            primaryTextClass = 'text-muted-foreground/60'
+            primaryTextClass = 'text-muted-foreground'
           } else if (primary?.danger) {
-            primaryTextClass = 'text-red-600 dark:text-red-400'
+            primaryTextClass = 'text-destructive'
           }
-          let detailPreview = (
-            <span className='text-muted-foreground/40'>—</span>
-          )
+          let detailPreview = <span className='text-muted-foreground'>—</span>
           if (primary) {
             detailPreview = (
               <span
                 className={cn(
-                  'truncate leading-snug group-hover:underline',
+                  'line-clamp-2 leading-snug [overflow-wrap:anywhere]',
                   primaryTextClass
                 )}
               >
                 {primary.text}
                 {hasMore && (
-                  <span className='text-muted-foreground/40 ml-0.5'>
+                  <span className='text-muted-foreground ml-1'>
                     +{segments.length - 1}
                   </span>
                 )}
@@ -873,7 +903,7 @@ export function useCommonLogsColumns(
             )
           } else if (log.content) {
             detailPreview = (
-              <span className='text-muted-foreground truncate group-hover:underline'>
+              <span className='text-muted-foreground group-hover:text-foreground line-clamp-2 leading-snug [overflow-wrap:anywhere]'>
                 {renderLogContent(other, t) ?? log.content}
               </span>
             )
@@ -883,7 +913,7 @@ export function useCommonLogsColumns(
             <>
               <button
                 type='button'
-                className='group flex max-w-[200px] items-center gap-1 text-left text-xs'
+                className='group flex w-full min-w-0 items-start text-left text-sm'
                 onClick={() => setDialogOpen(true)}
                 title={t('Click to view full details')}
               >
@@ -899,8 +929,7 @@ export function useCommonLogsColumns(
             </>
           )
         },
-        size: 180,
-        maxSize: 200,
+        size: isAdmin ? 156 : 200,
       }
     )
 

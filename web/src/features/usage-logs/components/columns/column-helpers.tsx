@@ -89,10 +89,10 @@ export function createTimestampColumn<T>(config: {
     cell: ({ row }) => {
       const timestamp = row.getValue(accessorKey) as number
       if (!timestamp) {
-        return <span className='text-muted-foreground/60 text-xs'>-</span>
+        return <span className='text-muted-foreground text-xs'>-</span>
       }
       return (
-        <span className='font-mono text-xs tabular-nums'>
+        <span className='tabular-nums'>
           {formatTimestampToDate(timestamp, unit)}
         </span>
       )
@@ -133,29 +133,20 @@ export function createDurationColumn<T>(config: {
       )
 
       if (!duration) {
-        return <span className='text-muted-foreground/60 text-xs'>-</span>
+        return <span className='text-muted-foreground text-xs'>-</span>
       }
 
-      const variant =
-        duration.durationSec > warningThresholdSec ? 'danger' : 'success'
-
-      const durationBgMap: Record<string, string> = {
-        success:
-          'border border-emerald-200/40 bg-emerald-50/35 !text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-950/15 dark:!text-emerald-400',
-        warning:
-          'border border-amber-200/45 bg-amber-50/35 !text-amber-600 dark:border-amber-900/40 dark:bg-amber-950/15 dark:!text-amber-400',
-        danger:
-          'border border-rose-200/50 bg-rose-50/35 !text-red-600 dark:border-rose-900/40 dark:bg-rose-950/15 dark:!text-red-400',
-      }
+      const isSlow = duration.durationSec > warningThresholdSec
 
       return (
-        <StatusBadge
-          label={`${duration.durationSec.toFixed(1)}s`}
-          variant={variant}
-          size='sm'
-          copyable={false}
-          className={cn('rounded-md font-mono', durationBgMap[variant])}
-        />
+        <span
+          className={cn(
+            'tabular-nums',
+            isSlow ? 'text-warning font-medium' : 'text-foreground'
+          )}
+        >
+          {duration.durationSec.toFixed(1)}s
+        </span>
       )
     },
     meta: { label: headerLabel },
@@ -179,16 +170,16 @@ export function createChannelColumn<T>(config: {
     cell: ({ row }) => {
       const channelId = row.getValue(accessorKey) as number
       if (!channelId) {
-        return <span className='text-muted-foreground/60 text-xs'>-</span>
+        return <span className='text-muted-foreground text-xs'>-</span>
       }
       return (
         <StatusBadge
+          type='text'
           label={`#${channelId}`}
-          autoColor={String(channelId)}
           copyText={String(channelId)}
           size='sm'
-          showDot={false}
-          className='font-mono'
+          variant='neutral'
+          className='text-foreground tabular-nums'
         />
       )
     },
@@ -220,7 +211,7 @@ export function createFailReasonColumn<T>(config: {
       const [dialogOpen, setDialogOpen] = useState(false)
 
       if (!failReason) {
-        return <span className='text-muted-foreground/60 text-xs'>-</span>
+        return <span className='text-muted-foreground text-xs'>-</span>
       }
 
       return (
@@ -231,7 +222,7 @@ export function createFailReasonColumn<T>(config: {
             onClick={() => setDialogOpen(true)}
             title={cellTitle}
           >
-            <span className='truncate leading-snug text-red-600 group-hover:underline dark:text-red-400'>
+            <span className='text-destructive truncate leading-snug group-hover:underline'>
               {failReason}
             </span>
           </button>
@@ -264,10 +255,10 @@ export function createProgressColumn<T>(config: {
     cell: ({ row }) => {
       const progress = row.getValue(accessorKey) as string
       if (!progress) {
-        return <span className='text-muted-foreground/60 text-xs'>-</span>
+        return <span className='text-muted-foreground text-xs'>-</span>
       }
       return (
-        <span className='border-border/60 bg-muted/30 inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+        <span className='inline-flex items-center tabular-nums'>
           {progress}
         </span>
       )

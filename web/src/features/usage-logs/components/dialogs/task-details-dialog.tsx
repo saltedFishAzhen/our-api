@@ -38,12 +38,14 @@ function DetailRow(props: {
   mono?: boolean
 }) {
   return (
-    <div className='grid min-w-0 grid-cols-[6rem_minmax(0,1fr)] gap-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]'>
-      <span className='text-muted-foreground text-xs'>{props.label}</span>
+    <div className='grid min-w-0 grid-cols-[6rem_minmax(0,1fr)] gap-2 py-0.5 sm:grid-cols-[8rem_minmax(0,1fr)]'>
+      <span className='text-muted-foreground text-xs leading-5'>
+        {props.label}
+      </span>
       <span
         className={cn(
-          'min-w-0 text-xs break-all sm:wrap-break-word',
-          props.mono && 'font-mono'
+          'min-w-0 text-sm leading-5 break-all sm:wrap-break-word',
+          props.mono && 'tabular-nums'
         )}
       >
         {props.value}
@@ -58,14 +60,12 @@ function DetailSection(props: {
   children: React.ReactNode
 }) {
   return (
-    <section className='min-w-0 space-y-1.5'>
-      <Label className='flex items-center gap-1.5 text-xs font-semibold'>
+    <section className='border-border min-w-0 space-y-2 border-t pt-3.5 first:border-t-0 first:pt-0'>
+      <Label className='flex items-center gap-1.5 text-sm font-semibold'>
         {props.icon}
         {props.label}
       </Label>
-      <div className='bg-muted/30 min-w-0 space-y-1.5 rounded-md border p-2.5'>
-        {props.children}
-      </div>
+      <div className='min-w-0 space-y-1'>{props.children}</div>
     </section>
   )
 }
@@ -170,7 +170,7 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
             icon={
               <HugeiconsIcon
                 icon={Shield01Icon}
-                className='size-3.5 text-blue-500'
+                className='text-muted-foreground size-3.5'
                 strokeWidth={2}
               />
             }
@@ -233,7 +233,7 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
             icon={
               <HugeiconsIcon
                 icon={Wrench01Icon}
-                className='size-3.5 text-amber-500'
+                className='text-muted-foreground size-3.5'
                 strokeWidth={2}
               />
             }
