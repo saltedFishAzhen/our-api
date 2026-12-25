@@ -280,7 +280,11 @@ export function SignUpForm({
             <FormItem>
               <FormLabel>{t('Username')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('Enter your username')} {...field} />
+                <Input
+                  placeholder={t('Enter your username')}
+                  className='h-10'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -298,12 +302,14 @@ export function SignUpForm({
                 <PasswordInput
                   placeholder={t('Enter password (8–128 characters)')}
                   autoComplete='new-password'
+                  className='[&_input]:h-10'
                   {...field}
                 />
               </FormControl>
               <PasswordStrength
                 id='sign-up-password-strength'
                 value={passwordValue}
+                className='mt-1'
               />
               <FormMessage />
             </FormItem>
@@ -321,6 +327,7 @@ export function SignUpForm({
                 <PasswordInput
                   placeholder={t('Confirm password')}
                   autoComplete='new-password'
+                  className='[&_input]:h-10'
                   {...field}
                 />
               </FormControl>
@@ -329,6 +336,7 @@ export function SignUpForm({
                 password={passwordValue}
                 confirmation={confirmationValue}
                 hasFieldError={!!fieldState.error}
+                className='min-h-5'
               />
               <FormMessage />
             </FormItem>
@@ -351,6 +359,7 @@ export function SignUpForm({
                     <Input
                       placeholder={t('name@example.com')}
                       type='email'
+                      className='h-10'
                       {...field}
                     />
                   </FormControl>
@@ -360,35 +369,41 @@ export function SignUpForm({
             />
 
             {/* Verification Code Field */}
-            <div className='flex items-end gap-2'>
-              <div className='flex-1'>
+            <div className='grid gap-2'>
+              <Label htmlFor='sign-up-verification-code'>
+                {t('Verification code')}
+              </Label>
+              <div className='flex items-center gap-2'>
                 <Input
+                  id='sign-up-verification-code'
                   placeholder={t('Verification code')}
+                  className='h-10 min-w-0 flex-1'
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
                 />
+                <Button
+                  variant='outline'
+                  type='button'
+                  className='h-10 shrink-0 px-3'
+                  disabled={
+                    isLoading ||
+                    isSendingCode ||
+                    isActive ||
+                    !emailValue ||
+                    !turnstileReady
+                  }
+                  onClick={() => void sendCode(emailValue || '')}
+                >
+                  {verificationCodeAction}
+                </Button>
               </div>
-              <Button
-                variant='outline'
-                type='button'
-                disabled={
-                  isLoading ||
-                  isSendingCode ||
-                  isActive ||
-                  !emailValue ||
-                  !turnstileReady
-                }
-                onClick={() => void sendCode(emailValue || '')}
-              >
-                {verificationCodeAction}
-              </Button>
             </div>
           </>
         )}
 
         {/* Turnstile */}
         {isTurnstileEnabled && (
-          <div className='mt-2'>
+          <div>
             <Turnstile key={turnstileWidgetKey} {...turnstileProps} />
           </div>
         )}
@@ -410,33 +425,35 @@ export function SignUpForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-4', className)}
+        className={cn('grid gap-3.5', className)}
         {...props}
       >
         {passwordFields}
-        <LegalConsent
-          status={status}
-          checked={agreedToLegal}
-          onCheckedChange={setAgreedToLegal}
-          className='mt-1'
-        />
 
-        {/* Submit Button */}
-        {passwordRegisterEnabled && (
-          <Button
-            type='submit'
-            className='mt-2 w-full justify-center gap-2'
-            disabled={
-              isLoading ||
-              isSendingCode ||
-              (requiresLegalConsent && !agreedToLegal) ||
-              !turnstileReady
-            }
-          >
-            {isLoading ? <Loader2 className='h-4 w-4 animate-spin' /> : null}
-            {t('Create account')}
-          </Button>
-        )}
+        <div className='grid gap-3 pt-1'>
+          <LegalConsent
+            status={status}
+            checked={agreedToLegal}
+            onCheckedChange={setAgreedToLegal}
+          />
+
+          {/* Submit Button */}
+          {passwordRegisterEnabled && (
+            <Button
+              type='submit'
+              className='h-10 w-full justify-center gap-2'
+              disabled={
+                isLoading ||
+                isSendingCode ||
+                (requiresLegalConsent && !agreedToLegal) ||
+                !turnstileReady
+              }
+            >
+              {isLoading ? <Loader2 className='h-4 w-4 animate-spin' /> : null}
+              {t('Create account')}
+            </Button>
+          )}
+        </div>
 
         {oauthRegisterEnabled && (
           <OAuthProviders

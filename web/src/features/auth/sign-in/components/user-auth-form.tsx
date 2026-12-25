@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
-import { Loader2, LogIn, KeyRound } from 'lucide-react'
+import { KeyRound, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -295,13 +295,13 @@ export function UserAuthForm({
   const alternativeLoginMethods = (
     <>
       {passkeyLoginEnabled && (
-        <div className='mt-2 space-y-1'>
+        <div className='space-y-1.5'>
           <Button
             type='button'
             variant='outline'
             disabled={passkeyButtonDisabled}
             onClick={handlePasskeyLogin}
-            className='h-11 w-full justify-center gap-2 rounded-lg'
+            className='h-10 w-full justify-center gap-2 rounded-lg'
           >
             {isPasskeyLoading ? (
               <Loader2 className='h-4 w-4 animate-spin' />
@@ -317,7 +317,7 @@ export function UserAuthForm({
             disabled={passkeyButtonDisabled}
           />
           {!passkeySupported && (
-            <p className='text-muted-foreground text-xs'>
+            <p className='text-muted-foreground text-center text-xs'>
               {t('Passkey is not supported on this device.')}
             </p>
           )}
@@ -331,6 +331,7 @@ export function UserAuthForm({
         disabled={isLoading || (requiresLegalConsent && !agreedToLegal)}
         onWeChatLogin={hasWeChatLogin ? handleOpenWeChatDialog : undefined}
         isWeChatLoading={isWeChatSubmitting}
+        showDivider={false}
       />
     </>
   )
@@ -342,8 +343,6 @@ export function UserAuthForm({
         className={cn('grid gap-4', className)}
         {...props}
       >
-        {hasAlternativeLogin && alternativeLoginMethods}
-
         {passwordLoginEnabled && (
           <>
             {/* Username Field */}
@@ -356,6 +355,7 @@ export function UserAuthForm({
                   <FormControl>
                     <Input
                       placeholder={t('Enter your username or email')}
+                      className='h-10'
                       {...field}
                     />
                   </FormControl>
@@ -374,47 +374,58 @@ export function UserAuthForm({
                   <FormControl>
                     <PasswordInput
                       placeholder={t('Enter password')}
+                      className='[&_input]:h-10'
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage />
                   <Link
                     to='/forgot-password'
-                    className='text-muted-foreground absolute end-0 -top-0.5 z-10 text-sm font-medium hover:opacity-75'
+                    className='text-primary absolute end-0 -top-3 inline-flex min-h-10 items-center text-sm font-medium hover:underline'
                   >
                     {t('Forgot password?')}
                   </Link>
+                  <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Submit Button */}
-            <Button
-              type='submit'
-              className='mt-2 w-full justify-center gap-2'
-              disabled={isLoading}
-            >
-              {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
-              {t('Sign in')}
-            </Button>
-
             {/* Turnstile */}
             {isTurnstileEnabled && (
-              <div className='mt-2'>
+              <div>
                 <Turnstile key={turnstileWidgetKey} {...turnstileProps} />
               </div>
             )}
           </>
         )}
 
-        <LegalConsent
-          status={status}
-          checked={agreedToLegal}
-          onCheckedChange={setAgreedToLegal}
-          className='mt-1'
-        />
+        <div className='grid gap-3 pt-1'>
+          <LegalConsent
+            status={status}
+            checked={agreedToLegal}
+            onCheckedChange={setAgreedToLegal}
+          />
+          {passwordLoginEnabled && (
+            <Button
+              type='submit'
+              className='h-10 w-full justify-center gap-2'
+              disabled={isLoading}
+            >
+              {isLoading && <Loader2 className='animate-spin' />}
+              {t('Sign in')}
+            </Button>
+          )}
+        </div>
 
-        {!hasAlternativeLogin && alternativeLoginMethods}
+        {hasAlternativeLogin && (
+          <div className='space-y-4 pt-2'>
+            <div className='flex items-center gap-3'>
+              <span className='bg-border h-px flex-1' aria-hidden='true' />
+              <span className='text-muted-foreground text-xs'>{t('Or')}</span>
+              <span className='bg-border h-px flex-1' aria-hidden='true' />
+            </div>
+            {alternativeLoginMethods}
+          </div>
+        )}
       </form>
 
       {hasWeChatLogin && (

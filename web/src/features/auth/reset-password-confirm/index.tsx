@@ -112,12 +112,12 @@ export function ResetPasswordConfirm({
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
+      <div className='space-y-6'>
         <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
+          <h2 className='text-foreground text-xl font-semibold tracking-tight'>
             {t('Reset password')}
           </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
+          <p className='text-muted-foreground text-sm leading-relaxed'>
             {newPassword
               ? t('auth.resetPasswordConfirm.success')
               : t('auth.resetPasswordConfirm.description')}
@@ -141,6 +141,7 @@ export function ResetPasswordConfirm({
               value={email || ''}
               disabled
               placeholder={t('Waiting for email...')}
+              className='h-10'
             />
           </div>
 
@@ -152,13 +153,15 @@ export function ResetPasswordConfirm({
                   id='password'
                   value={newPassword}
                   disabled
-                  className='font-mono'
+                  className='h-10 font-mono'
                 />
                 <Button
                   type='button'
                   size='icon'
                   variant='outline'
+                  className='h-10 w-10 shrink-0'
                   onClick={handleCopy}
+                  aria-label={t('Copy')}
                 >
                   {copied ? (
                     <CheckIcon className='h-4 w-4' />
@@ -174,7 +177,7 @@ export function ResetPasswordConfirm({
           )}
 
           <Button
-            className='w-full'
+            className='h-10 w-full'
             onClick={
               newPassword
                 ? () => navigate({ to: '/sign-in', replace: true })
@@ -198,7 +201,7 @@ export function ResetPasswordConfirm({
           {!newPassword && (
             <Button
               variant='link'
-              className='w-full'
+              className='h-10 w-full'
               onClick={() => navigate({ to: '/sign-in', replace: true })}
             >
               {t('Back to login')}

@@ -104,7 +104,7 @@ export function ForgotPasswordForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-2', className)}
+        className={cn('grid gap-4', className)}
         {...props}
       >
         <FormField
@@ -114,29 +114,33 @@ export function ForgotPasswordForm({
             <FormItem>
               <FormLabel>{t('Email')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('name@example.com')} {...field} />
+                <Input
+                  placeholder={t('name@example.com')}
+                  className='h-10'
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button
-          type='submit'
-          className='mt-2'
-          disabled={isLoading || isActive || !turnstileReady}
-        >
-          {isActive
-            ? t('Resend ({{seconds}}s)', { seconds: secondsLeft })
-            : t('Send reset email')}
-          {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
-        </Button>
-
         {isTurnstileEnabled && (
-          <div className='mt-2'>
+          <div>
             <Turnstile key={turnstileWidgetKey} {...turnstileProps} />
           </div>
         )}
+
+        <Button
+          type='submit'
+          className='h-10 w-full justify-center gap-2'
+          disabled={isLoading || isActive || !turnstileReady}
+        >
+          {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
+          {isActive
+            ? t('Resend ({{seconds}}s)', { seconds: secondsLeft })
+            : t('Send reset email')}
+        </Button>
       </form>
     </Form>
   )
