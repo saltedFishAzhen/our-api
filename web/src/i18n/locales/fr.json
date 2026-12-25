@@ -7838,7 +7838,7 @@
     "Zoom": "Zoom",
     "Or": "Ou",
     "One API key for every AI model": "Une seule clé API pour tous les modèles d'IA",
-    "Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.": "Rechargez, créez une clé et collez-la dans votre application de chat. Compatible avec SillyTavern, Cherry Studio et d'autres applications compatibles OpenAI.",
+    "Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.": "Rechargez, créez une clé et collez-la dans votre application de chat. Compatible avec Kelivo, ChatBox et d'autres applications compatibles OpenAI.",
     "Common chat apps": "Applications de chat courantes",
     "Connect your chat app": "Connecter votre application de chat",
     "Fill these into the OpenAI-compatible settings of your chat app": "À renseigner dans les paramètres compatibles OpenAI de votre application de chat",
@@ -7853,7 +7853,7 @@
     "Clear usage details": "Détails d'utilisation clairs",
     "See the model, token count, and cost of every request in Usage Logs.": "Consultez le modèle, le nombre de tokens et le coût de chaque requête dans les journaux d'utilisation.",
     "Works with popular chat apps": "Compatible avec les applications de chat populaires",
-    "Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.": "Compatible avec l'API OpenAI, prêt pour SillyTavern, Cherry Studio, ChatBox et bien d'autres.",
+    "Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.": "Compatible avec l'API OpenAI, prêt pour Kelivo, ChatBox et bien d'autres.",
     "Open wallet": "Ouvrir le portefeuille",
     "Previous month": "Mois précédent",
     "Next month": "Mois suivant",
@@ -7868,7 +7868,7 @@
     "No spending in the last 24 hours": "Aucune dépense au cours des dernières 24 heures",
     "Spending will appear here after you start chatting": "Vos dépenses apparaîtront ici une fois que vous commencerez à discuter",
     "Connect your chat app in three steps": "Connectez votre application de chat en trois étapes",
-    "Simple steps to start chatting in apps like SillyTavern": "Quelques étapes simples pour discuter dans des applications comme SillyTavern",
+    "Simple steps to start chatting in apps like Kelivo and ChatBox": "Quelques étapes simples pour discuter dans des applications comme Kelivo et ChatBox",
     "Create a key": "Créer une clé",
     "Fill it into your chat app": "Renseignez-la dans votre application de chat",
     "Top up first so you have balance for chatting": "Rechargez d'abord votre solde pour pouvoir discuter",
@@ -7882,9 +7882,9 @@
     "API address": "Adresse API",
     "Copy it from the list below": "Cliquez sur « Copier » dans la liste ci-dessous",
     "Browse models in Model Square": "Choisir un modèle sur la place des modèles",
-    "For example, in SillyTavern:": "Exemple avec SillyTavern :",
-    "Open API connection": "Ouvrez la connexion API",
-    "Choose Chat Completion / Custom (OpenAI-compatible)": "Choisissez « Chat Completion / Custom (compatible OpenAI) »",
-    "Enter the address and key, then connect": "Saisissez l'adresse et la clé, puis connectez-vous"
+    "For example, in ChatBox:": "Exemple avec ChatBox :",
+    "Open Settings, then Model Provider, and tap Add": "Ouvrez Paramètres → Fournisseur de modèles, puis Ajouter",
+    "Set the API mode to OpenAI API Compatible": "Choisissez le mode API « compatible OpenAI API »",
+    "Enter the address and key, then add a model": "Saisissez l'adresse et la clé, puis ajoutez un modèle"
   }
 }

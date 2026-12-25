@@ -7838,7 +7838,7 @@
     "Zoom": "Zoom",
     "Or": "Hoặc",
     "One API key for every AI model": "Một khóa API dùng cho mọi mô hình AI",
-    "Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.": "Nạp tiền, tạo khóa và dán vào ứng dụng chat là dùng được. Tương thích với SillyTavern, Cherry Studio và các ứng dụng tương thích OpenAI khác.",
+    "Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.": "Nạp tiền, tạo khóa và dán vào ứng dụng chat là dùng được. Tương thích với Kelivo, ChatBox và các ứng dụng tương thích OpenAI khác.",
     "Common chat apps": "Ứng dụng chat phổ biến",
     "Connect your chat app": "Kết nối ứng dụng chat của bạn",
     "Fill these into the OpenAI-compatible settings of your chat app": "Điền các thông tin này vào cài đặt tương thích OpenAI của ứng dụng chat",
@@ -7853,7 +7853,7 @@
     "Clear usage details": "Chi tiết sử dụng rõ ràng",
     "See the model, token count, and cost of every request in Usage Logs.": "Xem mô hình, số token và chi phí của từng lượt gọi trong Nhật ký sử dụng.",
     "Works with popular chat apps": "Hỗ trợ các ứng dụng chat phổ biến",
-    "Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.": "Tương thích định dạng API OpenAI, dùng được ngay với SillyTavern, Cherry Studio, ChatBox và nhiều ứng dụng khác.",
+    "Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.": "Tương thích định dạng API OpenAI, dùng được ngay với Kelivo, ChatBox và nhiều ứng dụng khác.",
     "Open wallet": "Mở ví",
     "Previous month": "Tháng trước",
     "Next month": "Tháng sau",
@@ -7868,7 +7868,7 @@
     "No spending in the last 24 hours": "Không có chi tiêu trong 24 giờ qua",
     "Spending will appear here after you start chatting": "Chi tiêu sẽ hiển thị ở đây sau khi bạn bắt đầu trò chuyện",
     "Connect your chat app in three steps": "Kết nối ứng dụng trò chuyện của bạn trong ba bước",
-    "Simple steps to start chatting in apps like SillyTavern": "Các bước đơn giản để bắt đầu trò chuyện trong các ứng dụng như SillyTavern",
+    "Simple steps to start chatting in apps like Kelivo and ChatBox": "Các bước đơn giản để bắt đầu trò chuyện trong các ứng dụng như Kelivo và ChatBox",
     "Create a key": "Tạo khóa",
     "Fill it into your chat app": "Điền vào ứng dụng trò chuyện",
     "Top up first so you have balance for chatting": "Nạp số dư trước để dùng cho việc trò chuyện",
@@ -7882,9 +7882,9 @@
     "API address": "Địa chỉ API",
     "Copy it from the list below": "Bấm «Sao chép» trong danh sách bên dưới",
     "Browse models in Model Square": "Chọn mô hình ở Quảng trường mô hình",
-    "For example, in SillyTavern:": "Ví dụ với SillyTavern:",
-    "Open API connection": "Mở kết nối API",
-    "Choose Chat Completion / Custom (OpenAI-compatible)": "Chọn «Chat Completion / Tùy chỉnh (tương thích OpenAI)»",
-    "Enter the address and key, then connect": "Điền địa chỉ và khóa rồi kết nối"
+    "For example, in ChatBox:": "Ví dụ với ChatBox:",
+    "Open Settings, then Model Provider, and tap Add": "Mở Cài đặt → Nhà cung cấp mô hình, rồi nhấn Thêm",
+    "Set the API mode to OpenAI API Compatible": "Chọn chế độ API tương thích OpenAI API",
+    "Enter the address and key, then add a model": "Điền địa chỉ và khóa, rồi thêm mô hình"
   }
 }

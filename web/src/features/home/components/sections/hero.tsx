@@ -70,7 +70,7 @@ export function Hero(props: HeroProps) {
         </h1>
         <p className='text-muted-foreground mt-4 max-w-xl text-base leading-relaxed'>
           {t(
-            'Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.'
+            'Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.'
           )}
         </p>
 
@@ -108,8 +108,7 @@ export function Hero(props: HeroProps) {
         </div>
 
         <p className='text-muted-foreground mt-8 text-sm leading-relaxed'>
-          {t('Common chat apps')}: SillyTavern · Cherry Studio · ChatBox ·
-          NextChat
+          {t('Common chat apps')}: Kelivo · ChatBox
         </p>
       </div>
 

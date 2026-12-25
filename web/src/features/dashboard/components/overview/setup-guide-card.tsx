@@ -87,7 +87,9 @@ export function SetupGuideCard(props: SetupGuideCardProps) {
             {t('Connect your chat app in three steps')}
           </h3>
           <p className='text-muted-foreground text-sm'>
-            {t('Simple steps to start chatting in apps like SillyTavern')}
+            {t(
+              'Simple steps to start chatting in apps like Kelivo and ChatBox'
+            )}
           </p>
         </div>
         <Button

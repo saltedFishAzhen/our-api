@@ -7838,7 +7838,7 @@
     "Zoom": "Zoom",
     "Or": "Or",
     "One API key for every AI model": "One API key for every AI model",
-    "Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.": "Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.",
+    "Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.": "Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.",
     "Common chat apps": "Common chat apps",
     "Connect your chat app": "Connect your chat app",
     "Fill these into the OpenAI-compatible settings of your chat app": "Fill these into the OpenAI-compatible settings of your chat app",
@@ -7853,7 +7853,7 @@
     "Clear usage details": "Clear usage details",
     "See the model, token count, and cost of every request in Usage Logs.": "See the model, token count, and cost of every request in Usage Logs.",
     "Works with popular chat apps": "Works with popular chat apps",
-    "Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.": "Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.",
+    "Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.": "Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.",
     "Open wallet": "Open wallet",
     "Previous month": "Previous month",
     "Next month": "Next month",
@@ -7868,7 +7868,7 @@
     "No spending in the last 24 hours": "No spending in the last 24 hours",
     "Spending will appear here after you start chatting": "Spending will appear here after you start chatting",
     "Connect your chat app in three steps": "Connect your chat app in three steps",
-    "Simple steps to start chatting in apps like SillyTavern": "Simple steps to start chatting in apps like SillyTavern",
+    "Simple steps to start chatting in apps like Kelivo and ChatBox": "Simple steps to start chatting in apps like Kelivo and ChatBox",
     "Create a key": "Create a key",
     "Fill it into your chat app": "Fill it into your chat app",
     "Top up first so you have balance for chatting": "Top up first so you have balance for chatting",
@@ -7882,9 +7882,9 @@
     "API address": "API address",
     "Copy it from the list below": "Copy it from the list below",
     "Browse models in Model Square": "Browse models in Model Square",
-    "For example, in SillyTavern:": "For example, in SillyTavern:",
-    "Open API connection": "Open API connection",
-    "Choose Chat Completion / Custom (OpenAI-compatible)": "Choose Chat Completion / Custom (OpenAI-compatible)",
-    "Enter the address and key, then connect": "Enter the address and key, then connect"
+    "For example, in ChatBox:": "For example, in ChatBox:",
+    "Open Settings, then Model Provider, and tap Add": "Open Settings, then Model Provider, and tap Add",
+    "Set the API mode to OpenAI API Compatible": "Set the API mode to OpenAI API Compatible",
+    "Enter the address and key, then add a model": "Enter the address and key, then add a model"
   }
 }

@@ -40,7 +40,7 @@ export function Features() {
     {
       title: t('Works with popular chat apps'),
       desc: t(
-        'Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.'
+        'Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.'
       ),
       icon: MessageSquare,
     },

@@ -7838,7 +7838,7 @@
     "Zoom": "ズーム",
     "Or": "または",
     "One API key for every AI model": "1つのAPIキーで、さまざまなAIモデルを",
-    "Recharge, create a key, and paste it into your chat app. Works with SillyTavern, Cherry Studio, and other OpenAI-compatible apps.": "チャージしてキーを作成し、チャットアプリに貼り付けるだけ。SillyTavern や Cherry Studio など、OpenAI 互換のアプリで使えます。",
+    "Recharge, create a key, and paste it into your chat app. Works with Kelivo, ChatBox, and other OpenAI-compatible apps.": "チャージしてキーを作成し、チャットアプリに貼り付けるだけ。Kelivo や ChatBox など、OpenAI 互換のアプリで使えます。",
     "Common chat apps": "対応チャットアプリ",
     "Connect your chat app": "チャットアプリを接続する",
     "Fill these into the OpenAI-compatible settings of your chat app": "チャットアプリの OpenAI 互換（カスタム）設定に入力します",
@@ -7853,7 +7853,7 @@
     "Clear usage details": "利用明細の確認",
     "See the model, token count, and cost of every request in Usage Logs.": "リクエストごとのモデル・トークン数・料金は利用ログで確認できます。",
     "Works with popular chat apps": "主要なチャットアプリに対応",
-    "Compatible with OpenAI-style APIs, ready for SillyTavern, Cherry Studio, ChatBox, and more.": "OpenAI 形式の API に対応。SillyTavern、Cherry Studio、ChatBox などにそのまま使えます。",
+    "Compatible with OpenAI-style APIs, ready for Kelivo, ChatBox, and more.": "OpenAI 形式の API に対応。Kelivo、ChatBox などにそのまま使えます。",
     "Open wallet": "ウォレットを開く",
     "Previous month": "前の月",
     "Next month": "次の月",
@@ -7868,7 +7868,7 @@
     "No spending in the last 24 hours": "過去24時間の利用額はありません",
     "Spending will appear here after you start chatting": "チャットを始めると、ここに利用額が表示されます",
     "Connect your chat app in three steps": "3つのステップでチャットアプリを接続",
-    "Simple steps to start chatting in apps like SillyTavern": "SillyTavern などのアプリでチャットを始める簡単な手順",
+    "Simple steps to start chatting in apps like Kelivo and ChatBox": "Kelivo や ChatBox などのアプリでチャットを始める簡単な手順",
     "Create a key": "キーを作成",
     "Fill it into your chat app": "チャットアプリに入力",
     "Top up first so you have balance for chatting": "まず残高をチャージすると、チャットの利用料がここから差し引かれます",
@@ -7882,9 +7882,9 @@
     "API address": "API アドレス",
     "Copy it from the list below": "下の一覧で「コピー」をクリック",
     "Browse models in Model Square": "モデル広場でモデルを選ぶ",
-    "For example, in SillyTavern:": "SillyTavern の例：",
-    "Open API connection": "API 接続を開く",
-    "Choose Chat Completion / Custom (OpenAI-compatible)": "「チャット補完 / カスタム（OpenAI 互換）」を選ぶ",
-    "Enter the address and key, then connect": "アドレスとキーを入力して接続"
+    "For example, in ChatBox:": "ChatBox の例：",
+    "Open Settings, then Model Provider, and tap Add": "「設定 → モデルプロバイダー」を開き、「追加」を押す",
+    "Set the API mode to OpenAI API Compatible": "API モードで「OpenAI API 互換」を選ぶ",
+    "Enter the address and key, then add a model": "アドレスとキーを入力し、モデルを追加"
   }
 }

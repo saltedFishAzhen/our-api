@@ -51,9 +51,9 @@ export function ApiKeySetupGuide() {
     addresses.find((address) => address.url === selectedUrl) ?? addresses[0]
   const apiUrl = toOpenAIBaseUrl(activeAddress.url)
   const steps = [
-    t('Open API connection'),
-    t('Choose Chat Completion / Custom (OpenAI-compatible)'),
-    t('Enter the address and key, then connect'),
+    t('Open Settings, then Model Provider, and tap Add'),
+    t('Set the API mode to OpenAI API Compatible'),
+    t('Enter the address and key, then add a model'),
   ]
 
   return (
@@ -156,7 +156,7 @@ export function ApiKeySetupGuide() {
 
             <div className='border-t pt-3'>
               <p className='text-foreground text-sm font-medium'>
-                {t('For example, in SillyTavern:')}
+                {t('For example, in ChatBox:')}
               </p>
               <ol className='mt-2 grid list-none gap-1.5 text-sm sm:grid-cols-3 sm:gap-4'>
                 {steps.map((step, index) => (
