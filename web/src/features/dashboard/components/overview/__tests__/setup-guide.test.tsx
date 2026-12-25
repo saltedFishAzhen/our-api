@@ -75,8 +75,6 @@ beforeEach(() => {
             },
           },
         }
-      case '/api/user/models':
-        return { data: { success: true, data: ['gpt-4o-mini'] } }
       case '/api/data/self':
         return { data: { success: true, data: [] } }
       default:
@@ -114,7 +112,8 @@ describe('overview setup guide', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(
       screen.getAllByRole('heading').map((heading) => heading.textContent)
-    ).toEqual(['Overview', 'Usage at a glance'])
+    ).toEqual(['Overview', 'Recent spending'])
+    expect(screen.getByText('Balance')).toBeVisible()
     expect(screen.queryByText('Setup guide complete')).not.toBeInTheDocument()
     expect(screen.queryByText('Setup progress: 3/3')).not.toBeInTheDocument()
     for (const name of ['API Keys', 'Channels', 'Usage Logs', 'Pricing']) {
@@ -141,7 +140,7 @@ describe('overview setup guide', () => {
     ).toBeVisible()
     expect(
       screen.getByRole('heading', {
-        name: 'Build on your API gateway in minutes',
+        name: 'Connect your chat app in three steps',
       })
     ).toBeVisible()
     await waitFor(() =>

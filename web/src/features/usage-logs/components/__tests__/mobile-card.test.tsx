@@ -232,7 +232,7 @@ it('shows the established empty state when no logs exist', () => {
 })
 
 it.each([false, true])(
-  'keeps timing in the right column for streaming=%s',
+  'shows timing on the same row as the log type for streaming=%s',
   (streaming) => {
     renderLogs({
       logs: [
@@ -245,17 +245,9 @@ it.each([false, true])(
       ],
     })
     const row = screen
-      .getByRole('button', { name: /^Time:/ })
+      .getByText('Consume')
       .closest('[data-slot="log-time-and-timing"]')
-    expect(row).toHaveClass('grid', 'grid-cols-2')
-    expect(
-      screen.getByRole('button', { name: /^Time:/ }).parentElement
-    ).toHaveClass('flex-col', 'justify-between')
-    expect(
-      within(row as HTMLElement)
-        .getByText('Duration')
-        .closest('.col-start-2')
-    ).not.toBeNull()
+    expect(within(row as HTMLElement).getByText('Duration')).toBeVisible()
     if (streaming) {
       expect(within(row as HTMLElement).getByText('First token')).toBeVisible()
     }
@@ -283,7 +275,7 @@ it('omits unused token and throughput placeholders for async jobs', () => {
   expect(screen.getByText('Async')).toBeVisible()
   expect(screen.queryByText('Input')).not.toBeInTheDocument()
   const timing = screen
-    .getByRole('button', { name: /^Time:/ })
+    .getByText('Async')
     .closest('[data-slot="log-time-and-timing"]')
   expect(within(timing as HTMLElement).queryByText('—')).not.toBeInTheDocument()
 })
