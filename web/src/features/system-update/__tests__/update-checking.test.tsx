@@ -105,6 +105,27 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+test('a build for another repository checks and links to its releases', async () => {
+  vi.stubEnv('VITE_UPDATE_REPOSITORY', 'someone/fork')
+  vi.resetModules()
+  try {
+    const { fetchLatestSystemRelease } = await import('../api')
+    const { getSystemReleaseUrl } = await import('../releases')
+
+    const latest = await fetchLatestSystemRelease(new AbortController().signal)
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      'https://api.github.com/repos/someone/fork/releases?per_page=100'
+    )
+    expect(latest && getSystemReleaseUrl(latest)).toBe(
+      'https://github.com/someone/fork/releases/tag/v1.0.0-rc.36'
+    )
+  } finally {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  }
+})
+
 describe('administrator update entry', () => {
   test.each([null, ROLE.USER])(
     'hides the entry and makes no release request for role %s',

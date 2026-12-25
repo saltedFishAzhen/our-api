@@ -18,6 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { z } from 'zod'
 
+/** Set by the build (see `rsbuild.config.ts`), so a fork follows its own releases. */
+export const UPDATE_REPOSITORY: string =
+  import.meta.env.VITE_UPDATE_REPOSITORY || 'QuantumNous/new-api'
+
 export const systemReleaseSchema = z.object({
   tag_name: z.string().trim().min(1),
   name: z.string().nullable().optional(),
@@ -111,5 +115,5 @@ export function selectLatestRelease(payload: unknown): SystemRelease | null {
 }
 
 export function getSystemReleaseUrl(release: SystemRelease): string {
-  return `https://github.com/QuantumNous/new-api/releases/tag/${encodeURIComponent(release.tag_name)}`
+  return `https://github.com/${UPDATE_REPOSITORY}/releases/tag/${encodeURIComponent(release.tag_name)}`
 }

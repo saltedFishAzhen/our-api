@@ -14,6 +14,8 @@ on:
 
 jobs:
   plugin-sync:
+    # Needs the original project's accounts; forks publish their own builds.
+    if: github.repository == 'QuantumNous/new-api'
     permissions:
       contents: read
     uses: ./.github/workflows/plugin-sync.yml

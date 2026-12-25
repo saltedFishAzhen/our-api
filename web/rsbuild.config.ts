@@ -8,6 +8,10 @@ import { tanstackRouter } from '@tanstack/router-plugin/rspack'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// GitHub repository whose releases the console's update check follows.
+const updateRepository =
+  process.env.VITE_UPDATE_REPOSITORY || 'saltedFishAzhen/our-api'
+
 export default defineConfig(({ envMode }) => {
   const env = loadEnv({ mode: envMode, prefixes: ['VITE_'] })
   const serverUrl =
@@ -55,6 +59,10 @@ export default defineConfig(({ envMode }) => {
     source: {
       entry: {
         index: './src/main.tsx',
+      },
+      define: {
+        'import.meta.env.VITE_UPDATE_REPOSITORY':
+          JSON.stringify(updateRepository),
       },
     },
     resolve: {
