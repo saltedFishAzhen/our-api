@@ -20,11 +20,11 @@ For commercial licensing, please contact support@quantumnous.com
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/public-sans';
-/* Editorial serif (Lora) backing the `serif` font axis and the Anthropic
- * preset's default typography. See `--font-serif` in theme.css for the
- * full Latin + CJK fallback stack and `theme-presets.css` for the cascade
- * that activates it. Loaded globally so font-switching is instantaneous
- * with no FOUT once the variable is fetched. */
+/* Editorial serif (Lora) backing the `serif` font axis. See
+ * `--font-serif` in theme.css for the full Latin + CJK fallback stack and
+ * `theme-presets.css` for the cascade that activates it. Loaded globally so
+ * font-switching is instantaneous with no FOUT once the variable is
+ * fetched. */
 @import '@fontsource-variable/lora';
 
 @import './theme.css';
@@ -247,7 +247,7 @@ For commercial licensing, please contact support@quantumnous.com
   }
 
   &:hover::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in oklch, var(--border) 60%, transparent);
+    background-color: color-mix(in oklab, var(--border) 60%, transparent);
   }
 }
 
@@ -713,7 +713,7 @@ For commercial licensing, please contact support@quantumnous.com
     from var(--auto-group-flow-angle),
     transparent 0deg,
     transparent 240deg,
-    color-mix(in oklch, var(--primary) 45%, transparent) 300deg,
+    color-mix(in oklab, var(--primary) 45%, transparent) 300deg,
     var(--primary) 342deg,
     transparent 360deg
   );
@@ -733,7 +733,7 @@ For commercial licensing, please contact support@quantumnous.com
   background: conic-gradient(
     from var(--auto-group-flow-angle),
     transparent 0deg 300deg,
-    color-mix(in oklch, var(--primary) 30%, transparent) 318deg,
+    color-mix(in oklab, var(--primary) 30%, transparent) 318deg,
     var(--primary) 348deg,
     transparent 360deg
   );

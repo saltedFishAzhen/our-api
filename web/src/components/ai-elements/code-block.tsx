@@ -183,7 +183,7 @@ const codeMirrorTheme = EditorView.theme({
   },
   '.cm-selectionBackground': {
     background:
-      'color-mix(in oklch, var(--primary) 28%, transparent) !important',
+      'color-mix(in oklab, var(--primary) 28%, transparent) !important',
   },
 })
 
