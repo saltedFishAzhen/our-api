@@ -48,7 +48,7 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
       group && typeof props.ratio === 'number' ? props.ratio : undefined
     return (
       <TruncatedCell
-        className={isMobile ? 'w-full' : 'max-w-50'}
+        className={isMobile ? 'w-auto max-w-full' : 'max-w-50'}
         tabIndex={0}
         tooltipContent={group || t('Follow user group')}
         tooltipClassName='break-all'
@@ -59,7 +59,7 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
           ratioLabel={group ? undefined : t('Inherited')}
           type='text'
           className='px-0'
-          containerClassName={cn('gap-3', isMobile && 'w-full justify-between')}
+          containerClassName={cn('gap-3', isMobile && 'w-auto justify-start')}
         />
       </TruncatedCell>
     )
@@ -74,7 +74,7 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
             tabIndex={0}
             className={cn(
               'ml-0 gap-3 overflow-visible text-xs',
-              isMobile ? 'w-full justify-between' : 'max-w-50'
+              isMobile ? 'w-auto justify-start' : 'max-w-50'
             )}
           />
         }

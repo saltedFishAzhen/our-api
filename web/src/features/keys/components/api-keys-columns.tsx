@@ -107,10 +107,22 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         accessorKey: 'name',
         header: t('Name'),
         cell: ({ row }) => (
-          <span className='font-medium'>{row.getValue('name')}</span>
+          <span className='text-foreground block max-w-full text-sm font-medium break-all whitespace-normal'>
+            {row.getValue('name')}
+          </span>
         ),
         size: 180,
+        minSize: 120,
         meta: { mobileTitle: true },
+      },
+      {
+        id: 'key',
+        accessorKey: 'key',
+        header: t('API Key'),
+        cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
+        enableSorting: false,
+        size: 290,
+        minSize: 240,
       },
       {
         accessorKey: 'status',
@@ -129,24 +141,16 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
           )
         },
         filterFn: (row, id, value) => value.includes(String(row.getValue(id))),
-        size: 120,
+        size: 110,
         meta: { mobileBadge: true },
-      },
-      {
-        id: 'key',
-        accessorKey: 'key',
-        header: t('API Key'),
-        cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
-        enableSorting: false,
-        size: 260,
       },
       {
         id: 'quota',
         accessorKey: 'remain_quota',
         header: `${t('Quota')} (${quotaUnit})`,
         cell: ({ row }) => <ApiKeyQuotaCell apiKey={row.original} now={now} />,
-        size: 260,
-        minSize: 260,
+        size: 180,
+        minSize: 150,
       },
       {
         accessorKey: 'group',
@@ -163,7 +167,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 220,
+        size: 160,
         meta: { mobileHidden: true },
       },
       {
@@ -172,7 +176,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('Models'),
         cell: ({ row }) => <ModelLimitsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 160,
+        size: 150,
         meta: { mobileHidden: true },
       },
       {
@@ -181,7 +185,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         header: t('IP Restriction'),
         cell: ({ row }) => <IpRestrictionsCell apiKey={row.original} />,
         enableSorting: false,
-        size: 160,
+        size: 150,
         meta: { mobileHidden: true },
       },
       {
@@ -191,7 +195,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         cell: ({ row }) => (
           <ApiKeyActivityCell apiKey={row.original} now={now} />
         ),
-        size: 220,
+        size: 200,
         meta: { mobileHidden: true },
       },
       {
@@ -223,14 +227,15 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
-        size: 180,
+        size: 160,
         meta: { mobileHidden: true },
       },
       {
         id: 'actions',
         header: () => t('Actions'),
         cell: ({ row }) => <DataTableRowActions row={row} />,
-        meta: { pinned: 'right' as const },
+        enableSorting: false,
+        size: 124,
       },
     ],
     [t, quotaUnit, now, groupRatios, shouldReduceMotion, locale, justNowLabel]

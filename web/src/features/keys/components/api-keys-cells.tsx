@@ -21,7 +21,6 @@ import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BadgeCell } from '@/components/data-table'
-import { MaskedValueTrigger } from '@/components/masked-value-display'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -74,20 +73,31 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
     if (ok) markKeyCopied(apiKey.id)
   }, [resolvedFullKey, resolveRealKey, apiKey.id, markKeyCopied])
 
-  let copyIcon = <Copy className='size-3.5' />
+  let copyIcon = <Copy className='size-4' aria-hidden='true' />
   let copyTooltip = t('Copy API key')
+  let copyText = t('Copy')
   if (isLoading) {
-    copyIcon = <Loader2 className='size-3.5 animate-spin' />
+    copyIcon = <Loader2 className='size-4 animate-spin' aria-hidden='true' />
     copyTooltip = t('Loading...')
   } else if (isCopied) {
-    copyIcon = <Check className='size-3.5 text-green-600' />
+    copyIcon = <Check className='text-success size-4' aria-hidden='true' />
     copyTooltip = t('Copied!')
+    copyText = t('Copied')
   }
 
   return (
-    <div className='flex max-w-full min-w-0 items-center'>
+    <div className='flex max-w-full min-w-0 items-center gap-2.5'>
       <Popover open={popoverOpen} onOpenChange={handlePopoverOpen}>
-        <PopoverTrigger render={<MaskedValueTrigger />}>
+        <PopoverTrigger
+          render={
+            <Button
+              variant='ghost'
+              size='sm'
+              aria-label={`${t('API Key')}: ${maskedKey}`}
+              className='text-foreground hover:text-primary h-8 max-w-full min-w-0 flex-1 justify-start rounded-md px-0 text-sm tabular-nums hover:bg-transparent aria-expanded:bg-transparent'
+            />
+          }
+        >
           <span className='truncate'>{maskedKey}</span>
         </PopoverTrigger>
         <PopoverContent
@@ -119,15 +129,17 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
         <TooltipTrigger
           render={
             <Button
-              variant='ghost'
-              size='icon'
-              className='size-7 shrink-0'
+              variant='outline'
+              size='sm'
+              className='border-primary/30 text-primary hover:bg-primary/5 hover:text-primary h-10 shrink-0 gap-1.5 px-3 text-sm sm:h-9'
               onClick={handleCopy}
               disabled={isLoading}
+              aria-label={t('Copy API key')}
             />
           }
         >
           {copyIcon}
+          <span>{copyText}</span>
         </TooltipTrigger>
         <TooltipContent>{copyTooltip}</TooltipContent>
       </Tooltip>

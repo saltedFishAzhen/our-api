@@ -27,6 +27,7 @@ import {
   Copy,
   Link,
   Loader2,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -267,29 +268,7 @@ export function DataTableRowActions<TData>({
   }
 
   return (
-    <div className='-ml-1.5 flex items-center gap-1'>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              onClick={handleToggleStatus}
-              disabled={isTogglingStatus}
-              aria-label={toggleLabel}
-              className={
-                isEnabled
-                  ? 'text-destructive hover:text-destructive'
-                  : 'text-emerald-600 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-400'
-              }
-            />
-          }
-        >
-          {statusIcon}
-        </TooltipTrigger>
-        <TooltipContent>{toggleLabel}</TooltipContent>
-      </Tooltip>
-
+    <div className='flex items-center gap-0.5'>
       <Tooltip>
         <TooltipTrigger
           render={
@@ -301,6 +280,7 @@ export function DataTableRowActions<TData>({
                 setOpen('update')
               }}
               aria-label={t('Edit')}
+              className='text-muted-foreground hover:text-foreground size-10 sm:size-8'
             />
           }
         >
@@ -309,10 +289,37 @@ export function DataTableRowActions<TData>({
         <TooltipContent>{t('Edit')}</TooltipContent>
       </Tooltip>
 
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              onClick={handleToggleStatus}
+              disabled={isTogglingStatus}
+              aria-label={toggleLabel}
+              className='text-muted-foreground hover:text-foreground size-10 sm:size-8'
+            />
+          }
+        >
+          {statusIcon}
+        </TooltipTrigger>
+        <TooltipContent>{toggleLabel}</TooltipContent>
+      </Tooltip>
+
       <DataTableRowActionMenu
         ariaLabel={t('Open menu')}
         contentClassName='w-[200px]'
         modal={false}
+        trigger={
+          <Button
+            variant='ghost'
+            size='icon'
+            className='text-muted-foreground hover:text-foreground data-popup-open:bg-muted size-10 sm:size-8'
+          >
+            <MoreHorizontal aria-hidden='true' />
+          </Button>
+        }
       >
         <DropdownMenuItem
           disabled={isRealKeyLoading}

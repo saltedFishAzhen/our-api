@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { flexRender, type Table as TanstackTable } from '@tanstack/react-table'
-import { Database } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,14 +30,10 @@ import {
   useDebouncedColumnFilter,
   useDataTable,
 } from '@/components/data-table'
+import { EmptyState } from '@/components/empty-state'
+import { ErrorState } from '@/components/error-state'
 import { StatusBadge } from '@/components/status-badge'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
@@ -66,6 +62,12 @@ import { DataTableRowActions } from './data-table-row-actions'
 
 const route = getRouteApi('/_authenticated/keys/')
 const API_KEYS_COLUMN_VISIBILITY_STORAGE_KEY = 'api-keys:column-visibility'
+const DEFAULT_HIDDEN_COLUMNS = {
+  model_limits: false,
+  allow_ips: false,
+  activity_time: false,
+  expired_time: false,
+}
 const API_KEYS_MOBILE_SKELETON_IDS = Array.from(
   { length: 5 },
   (_, index) => `api-key-mobile-skeleton-${index + 1}`
@@ -79,17 +81,14 @@ function ApiKeysMobileSkeleton() {
   return (
     <div className='min-w-0 space-y-3'>
       {API_KEYS_MOBILE_SKELETON_IDS.map((id) => (
-        <div
-          key={id}
-          className='border-border/60 bg-card space-y-2 rounded-xl border p-3.5'
-        >
+        <div key={id} className='bg-card space-y-3 rounded-xl border p-4'>
           <div className='flex items-center justify-between'>
-            <Skeleton className='h-4 w-32' />
+            <Skeleton className='h-5 w-32' />
             <Skeleton className='h-5 w-16 rounded-md' />
           </div>
           <div className='flex items-center justify-between gap-3'>
-            <Skeleton className='h-7 w-44' />
-            <Skeleton className='h-8 w-16' />
+            <Skeleton className='h-5 w-44' />
+            <Skeleton className='h-10 w-20' />
           </div>
           <Skeleton className='h-3 w-28' />
         </div>
@@ -102,10 +101,12 @@ function ApiKeysMobileList({
   table,
   isLoading,
   now,
+  onCreate,
 }: {
   table: TanstackTable<ApiKey>
   isLoading: boolean
   now: number
+  onCreate: () => void
 }) {
   const { t } = useTranslation()
   const rows = table.getRowModel().rows
@@ -114,21 +115,20 @@ function ApiKeysMobileList({
 
   if (!rows.length) {
     return (
-      <div className='rounded-lg border p-8'>
-        <Empty className='border-none p-0'>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              <Database className='size-6' />
-            </EmptyMedia>
-            <EmptyTitle>{t('No API Keys Found')}</EmptyTitle>
-            <EmptyDescription>
-              {t(
-                'No API keys available. Create your first API key to get started.'
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </div>
+      <EmptyState
+        icon={KeyRound}
+        bordered
+        title={t('No API Keys Found')}
+        description={t(
+          'No API keys available. Create your first API key to get started.'
+        )}
+        action={
+          <Button onClick={onCreate} className='h-10 px-4 text-sm'>
+            <Plus className='size-4' aria-hidden='true' />
+            {t('Create API Key')}
+          </Button>
+        }
+      />
     )
   }
 
@@ -148,50 +148,47 @@ function ApiKeysMobileList({
           <div
             key={row.id}
             className={cn(
-              'border-border/60 bg-card min-w-0 space-y-2 rounded-xl border p-3.5 text-xs leading-4',
+              'bg-card min-w-0 space-y-3 rounded-xl border p-4 text-sm',
               isDisabledApiKeyRow(apiKey) && DISABLED_ROW_MOBILE
             )}
           >
             <div className='flex items-start justify-between gap-3'>
-              <div className='min-w-0'>
-                <div className='text-sm leading-5 font-semibold break-words'>
-                  {apiKey.name}
-                </div>
+              <div className='text-foreground min-w-0 text-base leading-6 font-semibold break-words'>
+                {apiKey.name}
               </div>
               {statusConfig && (
                 <StatusBadge
                   label={t(statusConfig.label)}
                   variant={statusConfig.variant}
                   copyable={false}
-                  className='shrink-0 px-0 text-xs font-normal'
+                  className='shrink-0'
                 />
               )}
             </div>
 
-            <div className='flex min-w-0 items-center justify-between gap-2'>
-              <div className='min-w-0 flex-1 [&_button:first-child]:max-w-full [&_button:first-child]:truncate [&_button:first-child]:px-0'>
-                <ApiKeyCell apiKey={apiKey} />
-              </div>
-              <DataTableRowActions row={row} />
+            <ApiKeyCell apiKey={apiKey} />
+
+            <div className='border-t pt-3'>
+              <ApiKeyQuotaCell apiKey={apiKey} now={now} variant='card' />
             </div>
 
-            <div className='min-w-0 space-y-3 py-1'>
-              <div className='min-w-0'>
+            <div className='flex min-w-0 items-center justify-between gap-2'>
+              <div className='min-w-0 flex-1'>
                 {groupCell &&
                   flexRender(
                     groupCell.column.columnDef.cell,
                     groupCell.getContext()
                   )}
               </div>
-              <ApiKeyQuotaCell apiKey={apiKey} now={now} variant='card' />
+              <DataTableRowActions row={row} />
             </div>
 
-            <div className='flex flex-wrap items-center gap-x-5 gap-y-1'>
+            <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs'>
               <ModelLimitsCell apiKey={apiKey} detailsTrigger='click' />
               <IpRestrictionsCell apiKey={apiKey} detailsTrigger='click' />
             </div>
 
-            <div className='grid grid-cols-3 items-start gap-3 border-t pt-2'>
+            <div className='text-muted-foreground grid grid-cols-3 items-start gap-3 border-t pt-3 text-xs'>
               <div className='col-span-2 min-w-0'>
                 <ApiKeyActivityCell
                   apiKey={apiKey}
@@ -199,8 +196,8 @@ function ApiKeysMobileList({
                   layout='columns'
                 />
               </div>
-              <div className='min-w-0 space-y-1 [&_[data-slot=status-badge]]:text-xs [&_[data-slot=status-badge]]:font-normal'>
-                <div className='text-muted-foreground'>{t('Expires')}</div>
+              <div className='min-w-0 space-y-1'>
+                <div>{t('Expires')}</div>
                 {expiryCell &&
                   flexRender(
                     expiryCell.column.columnDef.cell,
@@ -217,7 +214,7 @@ function ApiKeysMobileList({
 
 export function ApiKeysTable() {
   const { t } = useTranslation()
-  const { refreshTrigger } = useApiKeys()
+  const { refreshTrigger, setOpen } = useApiKeys()
   const [now, setNow] = useState(() => Date.now())
   const columns = useApiKeysColumns(now)
 
@@ -261,7 +258,7 @@ export function ApiKeysTable() {
 
   // Fetch data with React Query
   // eslint-disable-next-line @tanstack/query/exhaustive-deps
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: [
       'keys',
       pagination.pageIndex + 1,
@@ -308,6 +305,7 @@ export function ApiKeysTable() {
     data: apiKeys,
     columns,
     enableRowSelection: true,
+    initialColumnVisibility: DEFAULT_HIDDEN_COLUMNS,
     columnFilters,
     columnVisibilityStorageKey: API_KEYS_COLUMN_VISIBILITY_STORAGE_KEY,
     globalFilter,
@@ -325,7 +323,6 @@ export function ApiKeysTable() {
   useEffect(() => {
     // Restore the dates hidden by the previous default when adopting the combined time column.
     if (
-      columnVisibility.activity_time === undefined &&
       columnVisibility.created_time === false &&
       columnVisibility.accessed_time === false &&
       columnVisibility.expired_time === false
@@ -338,16 +335,39 @@ export function ApiKeysTable() {
     }
   }, [columnVisibility, table])
 
+  if (isError) {
+    return (
+      <ErrorState
+        className='bg-card min-h-[320px] rounded-xl border'
+        title={t(ERROR_MESSAGES.LOAD_FAILED)}
+        description={t('Oops! Something went wrong')}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  const openCreate = () => setOpen('create')
+
   return (
     <DataTablePage
       table={table}
       columns={columns}
       isLoading={isLoading}
       isFetching={isFetching}
+      fixedHeight={false}
+      paginationInFooter={false}
+      showPagination={(data?.total ?? 0) > 0}
+      emptyIcon={<KeyRound className='size-6' />}
       emptyTitle={t('No API Keys Found')}
       emptyDescription={t(
         'No API keys available. Create your first API key to get started.'
       )}
+      emptyAction={
+        <Button onClick={openCreate} className='h-10 px-4 text-sm'>
+          <Plus className='size-4' aria-hidden='true' />
+          {t('Create API Key')}
+        </Button>
+      }
       skeletonKeyPrefix='api-keys-skeleton'
       applyHeaderSize
       toolbarProps={{
@@ -359,7 +379,7 @@ export function ApiKeysTable() {
             aria-label={t('Filter by API key...')}
             value={tokenFilterInput}
             onChange={(e) => setTokenFilterInput(e.target.value)}
-            className='w-full sm:w-50 lg:w-60'
+            className='w-full sm:w-50 lg:w-56'
           />
         ),
         filters: [
@@ -372,7 +392,12 @@ export function ApiKeysTable() {
         ],
       }}
       mobile={
-        <ApiKeysMobileList table={table} isLoading={isLoading} now={now} />
+        <ApiKeysMobileList
+          table={table}
+          isLoading={isLoading}
+          now={now}
+          onCreate={openCreate}
+        />
       }
       getRowClassName={(row) =>
         isDisabledApiKeyRow(row.original) ? DISABLED_ROW_DESKTOP : undefined
