@@ -21,12 +21,13 @@ import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
+import { LoadingState } from '@/components/loading-state'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { Features, Hero, HowItWorks } from './components'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -60,10 +61,8 @@ export function Home() {
 
   if (!isLoaded) {
     return (
-      <PublicLayout showMainContainer={false}>
-        <main className='flex min-h-screen items-center justify-center'>
-          <div className='text-muted-foreground'>{t('Loading...')}</div>
-        </main>
+      <PublicLayout>
+        <LoadingState className='min-h-[60vh]' message={t('Loading...')} />
       </PublicLayout>
     )
   }
@@ -109,12 +108,14 @@ export function Home() {
 
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-6xl px-4 py-8'>
-          <RichContent
-            mode='markdown'
-            content={content}
-            className='custom-home-content'
-          />
+        <div className='mx-auto w-full max-w-[860px] py-2 sm:py-4'>
+          <div className='bg-card rounded-xl border px-5 py-6 sm:px-8 sm:py-10'>
+            <RichContent
+              mode='markdown'
+              content={content}
+              className='custom-home-content [&_blockquote]:bg-muted [&_pre]:bg-muted text-[15px] leading-7 [&_blockquote]:my-4 [&_blockquote]:rounded-lg [&_blockquote]:border-l-0 [&_blockquote]:px-4 [&_blockquote]:py-3 [&_blockquote]:not-italic [&_blockquote_p]:my-1 [&_h1]:mt-0 [&_h1]:mb-5 [&_h1]:text-2xl [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:border-b [&_h2]:pb-2 [&_h2]:text-lg [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-base [&_hr]:my-8 [&_li]:my-1.5 [&_ol]:my-3 [&_p]:my-3 [&_p]:leading-7 [&_pre]:my-4 [&_pre]:rounded-lg [&_pre]:p-4 [&_pre]:leading-6 [&_table]:my-5 [&_table]:text-sm [&_td]:py-2.5 [&_th]:py-2.5 [&_th]:whitespace-nowrap [&_ul]:my-3'
+            />
+          </div>
         </div>
       </PublicLayout>
     )
@@ -122,11 +123,11 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
+      <main className='mx-auto w-full max-w-6xl px-4 pt-24 pb-12 sm:px-6 md:pt-28'>
+        <Hero isAuthenticated={isAuthenticated} />
+        <HowItWorks />
+        <Features />
+      </main>
       <Footer />
     </PublicLayout>
   )
