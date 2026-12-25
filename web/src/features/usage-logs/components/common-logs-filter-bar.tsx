@@ -504,8 +504,6 @@ export function CommonLogsFilterBar<TData>(
       mobileFilters={
         <>
           {modelFilter}
-          {groupFilter}
-          {typeFilter}
           {advancedFilters}
         </>
       }

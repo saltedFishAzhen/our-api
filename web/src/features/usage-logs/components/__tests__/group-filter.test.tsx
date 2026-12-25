@@ -102,6 +102,13 @@ async function renderFilter(
     await userEvent.click(
       await screen.findByRole('button', { name: /^Filter/ })
     )
+  } else {
+    const toggle = await screen.findByRole('button', {
+      name: /^(Expand|Collapse)/,
+    })
+    if (toggle.getAttribute('aria-expanded') === 'false') {
+      await userEvent.click(toggle)
+    }
   }
   await screen.findByRole('combobox', { name: 'Group' })
   return router
@@ -249,6 +256,7 @@ it('lets mobile users select a long group name inside the filter drawer and subm
     [longGroup]: { desc: '', ratio: 1 },
   })
   const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByRole('combobox', { name: 'Type' })).toBeVisible()
   const input = within(dialog).getByRole('combobox', { name: 'Group' })
   await userEvent.click(input)
   const option = await within(dialog).findByRole('option', { name: longGroup })
