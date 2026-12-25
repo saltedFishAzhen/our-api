@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { HelpCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -25,53 +25,44 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Markdown } from '@/components/ui/markdown'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useFAQ } from '@/features/dashboard/hooks/use-status-data'
 import type { FAQItem } from '@/features/dashboard/types'
-
-import { PanelWrapper } from '../ui/panel-wrapper'
 
 export function FAQPanel() {
   const { t } = useTranslation()
   const { items: list, loading } = useFAQ()
 
-  return (
-    <PanelWrapper
-      title={
-        <span className='flex items-center gap-2'>
-          <IconBadge tone='chart-4' size='sm'>
-            <HelpCircle />
-          </IconBadge>
-          {t('FAQ')}
-        </span>
-      }
-      description={t('Answers for common access and billing questions')}
-      loading={loading}
-      empty={!list.length}
-      emptyMessage={t('No FAQ entries available')}
-      height='h-80'
-      contentClassName='p-0'
-    >
-      <ScrollArea className='h-80'>
-        <Accordion className='w-full px-4 sm:px-5'>
+  let content: ReactNode
+  if (loading) {
+    content = (
+      <div className='space-y-3 p-4 sm:p-5'>
+        <Skeleton className='h-10 w-full rounded-lg' />
+        <Skeleton className='h-10 w-full rounded-lg' />
+      </div>
+    )
+  } else if (list.length === 0) {
+    content = (
+      <div className='text-muted-foreground flex min-h-24 items-center px-4 py-6 text-sm sm:px-5'>
+        {t('No FAQ entries available')}
+      </div>
+    )
+  } else {
+    content = (
+      <div className='max-h-80 overflow-y-auto px-4 sm:px-5'>
+        <Accordion className='w-full'>
           {list.map((item: FAQItem, idx: number) => {
             const key = item.id ?? `faq-${idx}`
-            const value = `item-${key}`
             return (
-              <AccordionItem
-                key={key}
-                value={value}
-                className='border-border/60'
-              >
-                <AccordionTrigger className='text-start hover:no-underline'>
-                  <Markdown className='text-sm leading-relaxed font-semibold'>
+              <AccordionItem key={key} value={`item-${key}`}>
+                <AccordionTrigger className='py-3 text-start text-sm font-medium hover:no-underline'>
+                  <Markdown className='text-sm leading-relaxed font-medium'>
                     {item.question}
                   </Markdown>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <Markdown className='text-muted-foreground/60 text-sm'>
+                  <Markdown className='text-muted-foreground text-sm leading-relaxed'>
                     {item.answer}
                   </Markdown>
                 </AccordionContent>
@@ -79,7 +70,17 @@ export function FAQPanel() {
             )
           })}
         </Accordion>
-      </ScrollArea>
-    </PanelWrapper>
+      </div>
+    )
+  }
+
+  return (
+    <section className='bg-card flex h-full flex-col rounded-xl border'>
+      <div className='border-b px-4 py-3.5 sm:px-5'>
+        <h3 className='text-base font-semibold'>{t('FAQ')}</h3>
+      </div>
+
+      {content}
+    </section>
   )
 }

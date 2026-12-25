@@ -17,11 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Gauge, HeartPulse, Timer } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getDashboardPerfMetricsSummary } from '@/features/performance-metrics/api'
 import {
@@ -61,123 +59,96 @@ export function PerformanceHealthPanel() {
   const hasData = models.length > 0
 
   return (
-    <section className='bg-card h-full overflow-hidden rounded-2xl border shadow-xs'>
-      <div className='flex items-center gap-2 border-b px-4 py-3 sm:px-5'>
-        <IconBadge tone='success' size='sm'>
-          <HeartPulse />
-        </IconBadge>
-        <h3 className='text-sm font-semibold'>{t('Performance health')}</h3>
-        <span className='text-muted-foreground ml-auto text-xs'>
+    <section className='bg-card flex h-full flex-col rounded-xl border'>
+      <div className='flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3.5 sm:px-5'>
+        <h3 className='text-base font-semibold'>{t('Performance health')}</h3>
+        <span className='text-muted-foreground text-xs'>
           {t('Performance metrics for the last 24 hours')}
         </span>
       </div>
 
-      <div className='space-y-3 p-4 sm:p-5'>
-        <div className='grid grid-cols-3 gap-2'>
-          <MetricCell
-            icon={HeartPulse}
-            label={t('Success rate')}
-            value={formatUptimePct(summary?.success_rate ?? Number.NaN)}
-            loading={loading}
-            valueClassName={getSuccessRateTextClass(
-              summary?.success_rate ?? Number.NaN
+      <div className='space-y-4 p-4 sm:p-5'>
+        <div className='grid grid-cols-3 gap-3 sm:gap-4'>
+          <div className='min-w-0'>
+            <div className='text-muted-foreground truncate text-xs'>
+              {t('Success rate')}
+            </div>
+            {loading ? (
+              <Skeleton className='mt-2 h-6 w-16' />
+            ) : (
+              <div
+                className={cn(
+                  'mt-1 text-base font-semibold tabular-nums sm:text-lg',
+                  getSuccessRateTextClass(summary?.success_rate ?? Number.NaN)
+                )}
+              >
+                {formatUptimePct(summary?.success_rate ?? Number.NaN)}
+              </div>
             )}
-            tone='success'
-          />
-          <MetricCell
-            icon={Timer}
-            label={t('Average latency')}
-            value={formatLatency(summary?.avg_latency_ms ?? 0)}
-            loading={loading}
-            tone='warning'
-          />
-          <MetricCell
-            icon={Gauge}
-            label={t('Throughput')}
-            value={formatThroughput(summary?.avg_tps ?? 0)}
-            loading={loading}
-            tone='info'
-          />
+          </div>
+          <div className='min-w-0'>
+            <div className='text-muted-foreground truncate text-xs'>
+              {t('Average latency')}
+            </div>
+            {loading ? (
+              <Skeleton className='mt-2 h-6 w-16' />
+            ) : (
+              <div className='text-foreground mt-1 text-base font-semibold tabular-nums sm:text-lg'>
+                {formatLatency(summary?.avg_latency_ms ?? 0)}
+              </div>
+            )}
+          </div>
+          <div className='min-w-0'>
+            <div className='text-muted-foreground truncate text-xs'>
+              {t('Throughput')}
+            </div>
+            {loading ? (
+              <Skeleton className='mt-2 h-6 w-16' />
+            ) : (
+              <div className='text-foreground mt-1 text-base font-semibold tabular-nums sm:text-lg'>
+                {formatThroughput(summary?.avg_tps ?? 0)}
+              </div>
+            )}
+          </div>
         </div>
 
-        {loading ? (
-          <div className='space-y-1'>
-            {['success', 'latency', 'throughput'].map((key) => (
-              <Skeleton key={key} className='h-5 w-full rounded' />
-            ))}
-          </div>
-        ) : (
-          hasData && (
-            <div>
-              <span className='text-muted-foreground mb-1 block text-[11px] font-medium'>
-                {t('Top models by traffic')}
-              </span>
-              <div className='grid grid-cols-1 gap-x-4 sm:grid-cols-2'>
-                {topModels.map((model) => (
-                  <div
-                    key={model.model_name}
-                    className='flex items-center justify-between gap-2 rounded px-1.5 py-1'
-                  >
-                    <span className='min-w-0 flex-1 truncate font-mono text-[11px]'>
-                      {model.model_name}
+        {!loading && hasData && (
+          <div className='border-t pt-3'>
+            <span className='text-muted-foreground mb-2 block text-xs'>
+              {t('Top models by traffic')}
+            </span>
+            <div className='grid grid-cols-1 gap-x-6 sm:grid-cols-2'>
+              {topModels.map((model) => (
+                <div
+                  key={model.model_name}
+                  className='flex items-center justify-between gap-2 py-1.5'
+                >
+                  <span className='min-w-0 flex-1 truncate text-xs'>
+                    {model.model_name}
+                  </span>
+                  <span className='inline-flex shrink-0 items-center gap-1.5'>
+                    <span
+                      className={cn(
+                        'size-1.5 rounded-full',
+                        getSuccessRateDotClass(model.success_rate)
+                      )}
+                      aria-hidden='true'
+                    />
+                    <span
+                      className={cn(
+                        'text-xs font-semibold tabular-nums',
+                        getSuccessRateTextClass(model.success_rate)
+                      )}
+                    >
+                      {formatUptimePct(model.success_rate)}
                     </span>
-                    <span className='inline-flex shrink-0 items-center gap-1'>
-                      <span
-                        className={cn(
-                          'size-1.5 rounded-full',
-                          getSuccessRateDotClass(model.success_rate)
-                        )}
-                        aria-hidden='true'
-                      />
-                      <span
-                        className={cn(
-                          'font-mono text-[11px] font-semibold tabular-nums',
-                          getSuccessRateTextClass(model.success_rate)
-                        )}
-                      >
-                        {formatUptimePct(model.success_rate)}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
+                  </span>
+                </div>
+              ))}
             </div>
-          )
+          </div>
         )}
       </div>
     </section>
-  )
-}
-
-function MetricCell(props: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: string
-  loading: boolean
-  valueClassName?: string
-  tone: IconBadgeTone
-}) {
-  const Icon = props.icon
-  return (
-    <div className='bg-muted/40 rounded-xl px-3 py-2.5'>
-      <div className='text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium'>
-        <IconBadge tone={props.tone} size='xs'>
-          <Icon />
-        </IconBadge>
-        <span className='truncate'>{props.label}</span>
-      </div>
-      {props.loading ? (
-        <Skeleton className='mt-1.5 h-5 w-16' />
-      ) : (
-        <div
-          className={cn(
-            'mt-1.5 font-mono text-sm font-semibold tabular-nums',
-            props.valueClassName
-          )}
-        >
-          {props.value}
-        </div>
-      )}
-    </div>
   )
 }
