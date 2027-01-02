@@ -10,6 +10,7 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/relayconvert"
 	"github.com/QuantumNous/new-api/relaykit/types"
@@ -40,6 +41,53 @@ func newResponsesChatTestContext(t *testing.T, body string, isStream bool) (*gin
 		DisablePing:        true,
 	}
 	return c, recorder, resp, info
+}
+
+func TestChatToolContinuationUsage(t *testing.T) {
+	oldTimeout := constant.StreamingTimeout
+	constant.StreamingTimeout = 30
+	t.Cleanup(func() { constant.StreamingTimeout = oldTimeout })
+	const call = `{"role":"assistant","tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"lookup","arguments":"{}"}}]}`
+	const continuation = `{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0,"usage_source":"acp_tool_continuation"}`
+	const chunk = `data: {"id":"chatcmpl_1","model":"gpt-test","choices":[{"index":0,"delta":` + call + `}]}` + "\n\n"
+	const finish = `data: {"id":"chatcmpl_1","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]`
+	const done = "\n\ndata: [DONE]\n\n"
+	const split = chunk + finish + "}\n\n" + `data: {"choices":[],"usage":` + continuation + "}" + done
+	const single = `{"id":"chatcmpl_1","model":"gpt-test","choices":[{"message":` + call + `,"finish_reason":"tool_calls"}],"usage":` + continuation + `}`
+	for _, tc := range []struct {
+		name, body string
+		stream     bool
+		handle     func(*gin.Context, *relaycommon.RelayInfo, *http.Response) (*dto.Usage, *types.NewAPIError)
+		wantPrompt int
+	}{
+		{"usage frame", split, true, OaiStreamHandler, 0},
+		{"inline", chunk + finish + `,"usage":` + continuation + `}` + done, true, OaiStreamHandler, 0},
+		{"json", single, false, OpenaiHandler, 0},
+		{"responses stream", split, true, OaiChatToResponsesStreamHandler, 0},
+		{"responses json", single, false, OaiChatToResponsesHandler, 0},
+		{"missing", chunk + finish + `}` + done, true, OaiStreamHandler, 218155},
+		{"placeholder", strings.Replace(split, continuation, `{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0}`, 1), true, OaiStreamHandler, 218155},
+		{"missing count", strings.Replace(split, `"total_tokens":0,`, "", 1), true, OaiStreamHandler, 218155},
+		{"no tool", strings.Replace(single, call, `{"role":"assistant","content":"hello"}`, 1), false, OpenaiHandler, 218155},
+		{"marked nonzero", strings.Replace(split, `"prompt_tokens":0`, `"prompt_tokens":110`, 1), true, OaiStreamHandler, 110},
+		{"new usage", strings.Replace(split, continuation, `{"prompt_tokens":110,"completion_tokens":20,"total_tokens":130}`, 1), true, OaiStreamHandler, 110},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, recorder, resp, info := newResponsesChatTestContext(t, tc.body, tc.stream)
+			info.SetEstimatePromptTokens(218155)
+			info.RelayMode = relayconstant.RelayModeChatCompletions
+			usage, err := tc.handle(c, info, resp)
+			require.Nil(t, err)
+			require.NotNil(t, usage)
+			assert.Equal(t, tc.wantPrompt, usage.PromptTokens)
+			if tc.wantPrompt == 0 {
+				assert.Zero(t, usage.CompletionTokens)
+				assert.Zero(t, usage.TotalTokens)
+				assert.NotContains(t, recorder.Body.String(), "218155")
+				assert.Contains(t, recorder.Body.String(), "lookup")
+			}
+		})
+	}
 }
 
 func TestOaiResponsesToChatStreamHandlerConvertsSSEOrderAndUsage(t *testing.T) {

@@ -43,7 +43,7 @@ func OaiChatToResponsesHandler(c *gin.Context, info *relaycommon.RelayInfo, resp
 		return nil, types.NewOpenAIError(fmt.Errorf("expected OpenAI responses response, got %T", convertResult.Value), types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
 	}
 	usage := convertResult.Usage
-	if usage == nil || usage.TotalTokens == 0 {
+	if (usage == nil || usage.TotalTokens == 0) && !service.IsChatToolContinuation(info) {
 		text := service.ExtractOutputTextFromResponses(responsesResp)
 		usage = service.ResponseText2Usage(c, text, info.UpstreamModelName, info.GetEstimatePromptTokens())
 		responsesResp.Usage = relayconvert.UsageFromChatUsage(usage)
@@ -182,7 +182,7 @@ func OaiChatToResponsesStreamHandler(c *gin.Context, info *relaycommon.RelayInfo
 	}
 
 	usage := state.Usage()
-	noUpstreamUsage := usage == nil || usage.TotalTokens == 0
+	noUpstreamUsage := (usage == nil || usage.TotalTokens == 0) && !service.IsChatToolContinuation(info)
 	if upstreamFailure != nil && noUpstreamUsage && state.UsageText() == "" {
 		// The stream failed before any output reached the client, which
 		// already received response.failed: the request is not charged.

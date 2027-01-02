@@ -37,6 +37,17 @@ func ObserveChatUsage(info *relaycommon.RelayInfo, src *dto.Usage, raw ojson.Res
 	g := &info.Generation
 	g.Usage = dto.MergeUsageNonZero(g.Usage, src)
 	observeOpenAIUsageFields(&g.OpenAIFields, g.Usage, raw)
+	// 只采信上游同一帧明确声明的零增量，不能把 DTO 的缺省零当作已计量。
+	g.OpenAIFields.ToolContinuation = src.UsageSource == "acp_tool_continuation" &&
+		raw.Get("prompt_tokens").Raw == "0" && raw.Get("completion_tokens").Raw == "0" && raw.Get("total_tokens").Raw == "0"
+}
+
+// IsChatToolContinuation identifies a tool from an already metered batch.
+// Never suppress an earlier positive snapshot or an independent billing payload.
+func IsChatToolContinuation(info *relaycommon.RelayInfo) bool {
+	g := &info.Generation
+	return g.HasChatToolCall && g.OpenAIFields.ToolContinuation && g.Usage != nil &&
+		g.Usage.BillingUsage == nil && !dto.HasOpenAIUsageTokens(g.Usage)
 }
 
 // EstimateForwardedOutput 仅处理跨网关转发的计费快照。内外层都缺少输出计数时，

@@ -171,6 +171,13 @@ func OaiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Re
 		}
 	}
 
+	// A zero delta for a previously metered tool batch is not missing usage.
+	if !containStreamUsage && service.IsChatToolContinuation(info) {
+		usage = info.Generation.Usage
+		containStreamUsage = true
+		shouldSendLastResp = info.ShouldIncludeUsage || ojson.Get(lastStreamData, "choices.#").Int() > 0
+	}
+
 	if info.RelayFormat == types.RelayFormatOpenAI {
 		if shouldSendLastResp {
 			_ = sendStreamData(c, info, lastStreamData, info.ChannelSetting.ForceFormat, info.ChannelSetting.ThinkingToContent)
@@ -208,6 +215,7 @@ func scanChatStream(c *gin.Context, resp *http.Response, info *relaycommon.Relay
 			}
 		}
 		for _, name := range names {
+			info.Generation.HasChatToolCall = true
 			info.CountBillableToolCall(dto.BuildInCallFunctionCall, name)
 		}
 		names = names[:0]
@@ -330,6 +338,9 @@ func decodeChatResponse(c *gin.Context, info *relaycommon.RelayInfo, status int,
 	ObserveChatOutcome(c, info, responseBody, response.Choices, &response.Usage)
 	for _, choice := range response.Choices {
 		for _, tc := range choice.Message.ParseToolCalls() {
+			if strings.TrimSpace(tc.Function.Name) != "" {
+				info.Generation.HasChatToolCall = true
+			}
 			info.CountBillableToolCallOnce(dto.BuildInCallFunctionCall, tc.Function.Name, tc.ID)
 		}
 	}
@@ -394,7 +405,7 @@ func OpenaiHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Respo
 	}
 
 	usageModified := false
-	if simpleResponse.Usage.PromptTokens == 0 {
+	if simpleResponse.Usage.PromptTokens == 0 && !service.IsChatToolContinuation(info) {
 		completionTokens := simpleResponse.Usage.CompletionTokens
 		if completionTokens == 0 {
 			for _, choice := range simpleResponse.Choices {

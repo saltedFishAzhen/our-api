@@ -88,6 +88,7 @@ type GenerationFacts struct {
 	Usage             *dto.Usage
 	OpenAIFields      OpenAIUsageFields
 	HasOutput         bool
+	HasChatToolCall   bool
 	JSONUnfinished    bool
 	DownstreamStopped bool
 	toolCalls         map[string]struct{}
@@ -96,6 +97,7 @@ type GenerationFacts struct {
 // OpenAIUsageFields 记录原文中实际出现的字段。DTO 中缺失和显式 0 都会变成 int(0)。
 // 内层 billing_usage 独立计量，只能用同一口径的外层用量补缺。
 type OpenAIUsageFields struct {
+	ToolContinuation bool
 	CacheReadCleared bool
 	BillingInput     bool
 	BillingCacheRead bool
